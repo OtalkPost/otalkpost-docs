@@ -1,0 +1,75 @@
+---
+title: "GitHub Copilot"
+description: "VS Code에서 GitHub Copilot에 TryPost를 연결해 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/github-copilot.svg"
+---
+
+[GitHub Copilot](https://github.com/features/copilot)은 에이전트 모드에서 MCP 서버를 지원합니다. TryPost를 연결하면 VS Code에서 바로 사용할 수 있습니다.
+
+## 준비 사항
+
+- GitHub Copilot 확장을 설치한 VS Code
+- Copilot 에이전트 모드 활성화
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정(IDE 에이전트 모드)
+
+<Steps>
+  <Step title="MCP 설정 파일 만들기">
+    프로젝트 루트에 `.vscode/mcp.json` 파일을 만들거나 편집합니다.
+
+    ```json
+    {
+      "servers": {
+        "trypost": {
+          "type": "http",
+          "url": "https://app.trypost.it/mcp/trypost"
+        }
+      }
+    }
+    ```
+
+    Copilot은 VS Code의 MCP 기능을 사용해 URL에서 OAuth 설정을 찾습니다. `Authorization` 헤더는 넣지 않습니다.
+  </Step>
+  <Step title="VS Code 창 다시 로드">
+    창을 다시 로드해 새 MCP 설정을 불러옵니다.
+  </Step>
+  <Step title="브라우저에서 로그인">
+    에이전트 모드에서 Copilot Chat을 엽니다. VS Code가 TryPost 로그인을 요청합니다. 브라우저에서 **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭하면 서버 상태가 **Connected**로 바뀝니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="연결 확인">
+    Copilot에 다음과 같이 요청합니다.
+
+    ```
+    List all my TryPost posts
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  VS Code는 최상위 키로 `"servers"`를 사용합니다. 대부분의 다른 MCP 클라이언트는 `"mcpServers"`를 사용합니다.
+</Tip>
+
+## Copilot 코딩 에이전트(클라우드)
+
+GitHub 인프라에서 이슈와 PR을 처리하는 GitHub **coding agent**는 원격 MCP 서버에 OAuth로 연결하는 기능을 아직 지원하지 않습니다. TryPost MCP 엔드포인트는 OAuth(`mcp:use`)를 요구하고 개인 액세스 토큰을 거부하므로 현재 클라우드 코딩 에이전트에서는 TryPost MCP를 쓸 수 없습니다.
+
+MCP를 쓰려면 위에 나온 Copilot **IDE 에이전트 모드**를 사용하세요. Actions나 스크립트에서 호출하려면 [REST API](/ko/api-reference/introduction)를 쓰세요. API 키는 워크스페이스 관리자만 **설정 → API**에서 발급할 수 있습니다.
+
+## IDE 전역 설정
+
+IDE의 모든 프로젝트에서 TryPost를 사용하려면 명령 팔레트에서 **MCP: Open User Configuration**을 실행합니다. 사용자 설정에 서버를 추가하세요.
+
+## 프롬프트 예시
+
+```
+Create a new post scheduled for tomorrow at 9am New York time
+```
+
+```
+Show me all my signatures
+```
+
+```
+What social accounts are connected to my workspace?
+```

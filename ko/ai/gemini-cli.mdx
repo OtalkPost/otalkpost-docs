@@ -1,0 +1,62 @@
+---
+title: "Gemini CLI"
+description: "TryPost를 Gemini CLI에 연결해 터미널에서 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/gemini.svg"
+---
+
+[Gemini CLI](https://github.com/google-gemini/gemini-cli)는 Google의 명령줄 AI 어시스턴트입니다. TryPost MCP 서버에 연결하면 자연어로 소셜 미디어 게시 일정을 관리할 수 있습니다.
+
+## 준비 사항
+
+- Gemini CLI 설치
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="설정 파일 열기">
+    Gemini CLI의 `~/.gemini/settings.json`을 편집합니다.
+
+    ```json
+    {
+      "mcpServers": {
+        "trypost": {
+          "httpUrl": "https://app.trypost.it/mcp/trypost",
+          "oauth": {
+            "enabled": true
+          }
+        }
+      }
+    }
+    ```
+
+    `oauth.enabled`를 켜면 Gemini CLI가 URL에서 TryPost의 OAuth 메타데이터를 찾고 동적으로 등록합니다. 프로젝트에만 적용하려면 프로젝트 루트에 `.gemini/settings.json`을 만드세요.
+  </Step>
+  <Step title="Gemini CLI를 다시 시작하고 로그인">
+    Gemini CLI를 닫았다 다시 엽니다. TryPost 도구를 처음 호출하면 Gemini CLI가 인증 URL을 출력하거나 브라우저를 엽니다. 로그인하고 **워크스페이스:** 항목에서 연결할 워크스페이스를 고른 뒤 **승인**을 클릭하고 터미널로 돌아옵니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="연결 확인">
+    Gemini가 TryPost 계정을 사용하도록 다음과 같이 요청합니다.
+
+    ```
+    List all my TryPost posts
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Gemini CLI는 HTTP 스트리밍 서버에 `"httpUrl"`을 사용합니다. `"url"` 필드는 SSE 전송에만 사용합니다.
+</Tip>
+## 프롬프트 예시
+
+```
+Create a new signature called "Growth Hacking"
+```
+
+```
+What workspace am I connected to?
+```
+
+```
+Show me all my labels
+```

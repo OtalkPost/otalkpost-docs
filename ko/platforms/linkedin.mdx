@@ -1,0 +1,110 @@
+---
+title: LinkedIn
+description: LinkedIn 프로필이나 회사 페이지를 TryPost에 연결합니다
+icon: "linkedin"
+---
+
+# LinkedIn
+
+TryPost에서 LinkedIn 개인 프로필과 관리 중인 회사 페이지에 게시물을 올릴 수 있습니다. 게시물마다 댓글 하나를 덧붙일 수 있습니다.
+
+## 계정을 연결합니다
+
+**LinkedIn** 카드 하나에서 개인 프로필과 회사 페이지를 모두 연결합니다.
+
+1. 사이드바에서 **채널**을 열고 **채널 연결**을 클릭합니다. **새로 만들기** 메뉴에서 **새 채널 연결**을 선택해도 됩니다.
+2. **LinkedIn**을 선택하고 **LinkedIn 연결**을 클릭합니다.
+3. LinkedIn에서 TryPost에 권한을 부여합니다.
+4. **계정 연결** 또는 **계정 선택** 화면에서 프로필과 연결할 페이지를 고릅니다. 각 카드에 **프로필** 또는 **페이지**가 표시됩니다. **연결 완료**를 클릭합니다.
+
+TryPost가 새 채널의 **게시** 페이지를 열고 주당 게시 횟수를 묻습니다. 전체 연결 과정은 [채널 연결](/ko/knowledge-base/channels/connecting)을 참고하세요.
+
+<Note>
+  개인 프로필과 회사 페이지는 별개 계정으로 인식하므로 한 워크스페이스에 모두 연결할 수 있습니다. 이미 연결한 계정은 **연결됨**으로 표시되며 다시 추가할 수 없습니다.
+</Note>
+
+## 지원 콘텐츠 유형
+
+| 유형 | `content_type` | 설명 |
+|------|----------------|-------------|
+| **게시물** | `linkedin_post` / `linkedin_page_post` | 텍스트에 이미지 최대 **10장**, 동영상 **1개**, PDF **1개** 중 하나를 첨부할 수 있습니다. 첨부 파일로 형식을 정하며 별도 캐러셀이나 문서 유형은 없습니다. |
+
+개인 프로필은 `linkedin_post`, 회사 페이지는 `linkedin_page_post`를 씁니다.
+
+## 미디어 제한
+
+| `content_type` | 이미지 | 동영상 | PDF | 길이 | 형식 |
+|----------------|-------|-------|-----|----------|--------|
+| `linkedin_post` / `linkedin_page_post` | 5 MB | 1 GB | 100 MB | 10분 | JPG/PNG/GIF. 동영상 MP4 또는 MOV. PDF 단독 첨부 |
+
+게시물 하나에는 이미지, 동영상, PDF 중 한 종류만 첨부할 수 있습니다. GIF는 이미지로 취급합니다. 애니메이션을 유지하며 다른 이미지와 함께 첨부할 수 있고 5 MB 이미지 제한이 적용됩니다. LinkedIn은 250프레임을 넘는 GIF도 거부합니다. TryPost는 게시 전에 프레임 수를 검사하지 않습니다. 공식 사양은 [동영상](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api), [이미지](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api), [문서](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/documents-api)를 참고하세요. 전체 제한은 [미디어](/ko/knowledge-base/media#linkedin)에서 확인할 수 있습니다.
+
+## 텍스트와 게시 옵션
+
+- 게시물당 **3,000자**까지 입력할 수 있습니다. 코드 포인트 단위로 세므로 이모지 한 개를 한 자로 셉니다.
+- 편집기에서 굵게 표시한 텍스트는 LinkedIn의 굵은 문자로 바꿉니다. 그 외 서식은 일반 텍스트로 전송합니다.
+- LinkedIn의 예약 문자 `@`, `_`, `*`, `~`와 괄호는 입력한 대로 게시합니다. `#word`는 해시태그로 바뀌고 `_`에서 끝납니다. 예를 들어 `#machine_learning`은 해시태그 `#machine` 뒤에 일반 텍스트 `_learning`이 붙습니다. `@name`은 일반 텍스트로 게시합니다. TryPost는 멘션을 만들지 않습니다.
+- **링크 미리보기**는 첫 번째 링크에 붙습니다. 카드에서 **링크 미리보기 제거**(×)를 누르거나 API로 `meta.link_preview: false`를 보내 제거할 수 있습니다.
+- **문서 제목**은 PDF 게시물에서 문서에 표시할 이름입니다(`meta.document_title`, 최대 300자). 기본값은 파일 이름입니다.
+- **대체 텍스트**는 이미지마다 최대 4,086자입니다.
+
+## 댓글 {#comment}
+
+게시물에 **댓글 하나**를 달 수 있습니다. 게시 직후 같은 프로필이나 페이지가 댓글을 답니다. 게시물 아래에 링크나 추가 설명을 남길 때 쓰세요.
+
+1. 편집기에서 해당 네트워크를 단독으로 선택하거나 **네트워크별 맞춤 설정**을 누릅니다. **LinkedIn** 또는 **LinkedIn Page** 카드의 도구 모음에서 **댓글 추가**를 클릭합니다.
+2. 댓글을 입력합니다. 최대 **3,000자**까지 쓸 수 있고 글자 수 표시에서 남은 분량을 확인할 수 있습니다.
+3. 댓글을 지우려면 댓글에서 **댓글 삭제**(×)를 클릭하거나 빈 댓글에서 <kbd>Backspace</kbd>를 누릅니다.
+
+- 한 게시물에 포함된 개인 프로필끼리 댓글 하나를 공유합니다. 회사 페이지끼리도 댓글 하나를 공유합니다.
+- 댓글은 **텍스트만** 지원합니다. 이모지와 링크는 쓸 수 있습니다. 이미지, 동영상, PDF는 첨부할 수 없고 미디어 버튼에 "LinkedIn 댓글에는 미디어를 첨부할 수 없습니다."가 표시됩니다. LinkedIn은 댓글 링크에 미리보기 카드를 붙이지 않습니다.
+- 빈 댓글이나 3,000자를 넘는 댓글은 예약하거나 게시할 수 없습니다. 각각 "댓글이 비어 있습니다."와 "댓글이 3000자 제한을 …자 초과했습니다."가 표시됩니다.
+- LinkedIn 미리보기는 댓글을 게시물 아래에 표시합니다.
+- 게시물과 댓글에서 <kbd>Shift</kbd> <kbd>Enter</kbd>로 줄을 바꿉니다.
+
+게시 직후 LinkedIn이 댓글을 받을 준비가 되지 않으면 **재시도 중** 상태와 "The platform is temporarily unavailable. We'll retry shortly." 메시지가 표시됩니다. TryPost는 최대 약 5분 동안 댓글을 다시 시도합니다. LinkedIn이 댓글을 거부하거나 그 시간 안에 준비되지 않으면 게시물을 **실패**로 표시하고 "Published 1 of 2 posts in the thread: …"를 보여 줍니다. LinkedIn에 올라간 게시물은 그대로 남습니다.
+
+API와 MCP에서는 `meta.thread_replies`에 답글 하나를 넣습니다. [LinkedIn 댓글](/ko/api-reference/guides/posting#linkedin-comment)을 참고하세요.
+
+## Insights {#인사이트}
+
+TryPost는 LinkedIn 프로필과 페이지의 팔로워나 게시물 지표를 수집하지 않습니다. [Insights](/ko/knowledge-base/insights/overview)에도 LinkedIn을 표시하지 않습니다.
+
+## OAuth 범위 {#oauth-scopes}
+
+| 연결 유형 | 요청 범위 |
+|------------|------------------|
+| 개인 프로필(`linkedin`) | `openid`, `profile`, `email`, `w_member_social` |
+| 회사 페이지(`linkedin-page`) | `openid`, `profile`, `email`, `w_organization_social`, `r_organization_social`, `rw_organization_admin`, `w_member_social` |
+
+동의 화면 하나에서 활성화한 모든 LinkedIn 연결 유형의 권한을 요청합니다.
+
+## 셀프 호스팅 설정 {#self-hosting-setup}
+
+<Accordion title="LinkedIn API 자격 증명을 설정합니다">
+  1. [LinkedIn Developers](https://developer.linkedin.com/)에서 **Create App**을 클릭합니다.
+  2. 앱 이름, 회사 페이지, 로고를 입력하고 앱을 만듭니다.
+  3. **Auth** 탭에서 리디렉션 URL `{APP_URL}/accounts/linkedin/callback`을 추가합니다. 프로필과 페이지는 이 콜백을 공유합니다.
+  4. **Products** 탭에서 다음 제품의 접근 권한을 요청합니다.
+     - **Share on LinkedIn**
+     - **Sign In with LinkedIn using OpenID Connect**
+     - **Marketing Developer Platform**. `w_organization_social`과 `rw_organization_admin` 같은 회사 페이지 권한을 쓰려면 필요합니다.
+  5. `.env`에 다음 값을 추가합니다.
+
+  ```env
+  LINKEDIN_CLIENT_ID=your_client_id
+  LINKEDIN_CLIENT_SECRET=your_client_secret
+  LINKEDIN_CLIENT_REDIRECT="${APP_URL}/accounts/linkedin/callback"
+  ```
+
+  TryPost가 요청할 범위를 바꾸려면 쉼표로 구분해 설정합니다. Marketing Developer Platform 승인을 기다릴 때도 이 설정을 쓸 수 있습니다.
+
+  ```env
+  LINKEDIN_SCOPES=openid,profile,email,w_member_social
+  LINKEDIN_PAGE_SCOPES=openid,profile,email,w_organization_social,r_organization_social,rw_organization_admin,w_member_social
+  ```
+
+  `LINKEDIN_ENABLED=false` 또는 `LINKEDIN_PAGE_ENABLED=false`로 연결 유형별로 끌 수 있습니다. [설정](/ko/self-hosting/configuration#social-platforms)을 참고하세요.
+
+  [댓글](#comment)은 게시물과 같은 범위를 씁니다. LinkedIn 제품을 추가할 필요는 없습니다.
+</Accordion>

@@ -1,0 +1,55 @@
+---
+title: "VS Code"
+description: "Copilot Chat에서 VS Code의 기본 MCP 지원으로 TryPost를 연결하세요."
+icon: "/images/ai/vscode.svg"
+---
+
+Visual Studio Code는 MCP 서버를 기본으로 지원합니다. 에이전트 모드의 Copilot Chat이나 MCP와 호환되는 확장에서 TryPost를 연결할 수 있습니다.
+
+## 준비 사항
+
+- VS Code 1.101 이상(이전 버전은 원격 MCP 서버의 OAuth 인증을 지원하지 않음)
+- GitHub Copilot 확장 또는 다른 MCP 호환 확장
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="MCP 설정 파일 만들기">
+    프로젝트 루트에 `.vscode/mcp.json` 파일을 만들거나 편집합니다.
+
+    ```json
+    {
+      "servers": {
+        "trypost": {
+          "type": "http",
+          "url": "https://app.trypost.it/mcp/trypost"
+        }
+      }
+    }
+    ```
+
+    VS Code는 URL에서 OAuth 설정을 찾으므로 `Authorization` 헤더는 넣지 않습니다.
+  </Step>
+  <Step title="VS Code 창 다시 로드">
+    VS Code가 새 설정을 읽도록 창을 다시 로드합니다.
+  </Step>
+  <Step title="브라우저에서 로그인">
+    왼쪽 아래 톱니바퀴의 **Accounts** 메뉴나 Copilot Chat 패널을 열면 VS Code가 TryPost 로그인을 요청합니다. 브라우저에서 **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭하면 서버 상태가 **Connected**로 바뀝니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="연결 확인">
+    에이전트 모드에서 Copilot Chat을 열고 다음과 같이 요청합니다.
+
+    ```
+    List all my TryPost social accounts
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  VS Code는 최상위 키로 `"servers"`를 사용합니다. 대부분의 다른 MCP 클라이언트는 `"mcpServers"`를 사용합니다.
+</Tip>
+
+## 전역 설정
+
+모든 프로젝트에서 TryPost를 사용하려면 명령 팔레트에서 **MCP: Open User Configuration**을 실행합니다. 사용자 설정에 서버를 추가하세요.

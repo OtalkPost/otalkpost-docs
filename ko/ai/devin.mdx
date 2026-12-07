@@ -1,0 +1,322 @@
+---
+title: "Devin"
+description: "TryPost를 사용자 지정 MCP 서버로 Devin에 연결하세요."
+icon: "/images/ai/devin.svg"
+---
+
+[Devin](https://docs.devin.ai/get-started/devin-intro)은 Cognition의 AI 소프트웨어 엔지니어입니다. TryPost를 사용자 지정 MCP 서버로 추가하면 [Devin Cloud](https://app.devin.ai), [Devin CLI](https://cli.devin.ai), [Devin Desktop](https://docs.devin.ai/desktop/devin-desktop-faq)에서 소셜 미디어 게시물을 예약하고, 게시하고, 관리할 수 있습니다.
+
+이 페이지에서는 **Devin을 MCP 클라이언트로** 사용해 TryPost에 연결합니다. 다른 에이전트에서 Devin 자체를 호출하려면 `https://mcp.devin.ai/mcp`의 [Devin MCP 서버](https://docs.devin.ai/work-with-devin/devin-mcp)를 사용합니다. TryPost URL에 `mcp.devin.ai`를 쓰거나 TryPost 설정에 Devin의 `cog_` API 키를 넣지 마세요.
+
+<Note>
+  [Devin MCP 마켓플레이스](https://docs.devin.ai/work-with-devin/mcp)에는 TryPost가 없습니다. **OAuth**를 사용하는 **사용자 지정 HTTP** 서버로 직접 추가하세요.
+</Note>
+
+## 준비 사항
+
+- [Devin](https://app.devin.ai) 계정
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+- Devin Cloud에서 사용자 지정 서버를 추가하고 OAuth 인증을 완료하려면 **Manage MCP Servers** 권한이 필요합니다. 권한이 없다면 조직 관리자에게 요청하거나 **Suggest MCP Integration**을 사용하세요.
+
+## 서버 URL
+
+아래 URL을 그대로 사용합니다. 끝에 슬래시를 붙이지 마세요. `/api`, OAuth 인증 URL, `https://mcp.devin.ai/mcp`는 사용할 수 없습니다.
+
+```
+https://app.trypost.it/mcp/trypost
+```
+
+전송 방식으로 **HTTP**(Streamable HTTP)를 선택합니다. **SSE**와 **STDIO**는 선택하지 않습니다.
+
+## Devin 실행 환경 선택
+
+Devin에는 MCP 설정이 세 가지 있습니다. 환경마다 OAuth 토큰을 따로 저장합니다. 실제 사용하는 환경을 설정하세요.
+
+| 환경 | 사용 위치 | URL 필드 | 로그인 방법 |
+|---------|-------|-----------|-----------------|
+| **Devin Cloud** | [app.devin.ai](https://app.devin.ai)의 세션(Slack 및 Teams 포함) | 양식의 **Server URL** | TryPost 도구를 처음 호출하는 세션에서 브라우저 OAuth 인증 |
+| **Devin CLI / Devin Local** | 터미널의 `devin`, Devin Desktop 새 탭의 기본 에이전트 | `"url"` | `devin mcp login trypost` |
+| **Cascade** | Devin Desktop의 이전 에이전트 | `"serverUrl"` | 도구를 처음 호출할 때 브라우저 OAuth 인증 |
+
+URL 필드 이름(`url`, `serverUrl`)을 잘못 쓰면 Devin이 오류 메시지 없이 서버를 건너뜁니다.
+
+## 설정(Devin Cloud)
+
+<Steps>
+  <Step title="MCP 서버 메뉴 열기">
+    **[Settings → Connections → MCP servers](https://app.devin.ai/settings/connections?tab=mcps)**로 이동한 뒤 **Add a custom MCP**를 클릭합니다.
+  </Step>
+  <Step title="TryPost 서버 추가">
+    웹 양식에 아래 값을 입력합니다. JSON을 붙여 넣을 필요는 없습니다.
+
+    | 항목 | 값 |
+    |-------|-------|
+    | **Server Name** | `TryPost` |
+    | **Short Description**(선택) | `Schedule and publish social posts with TryPost` |
+    | **Transport** | **HTTP** |
+    | **Server URL** | `https://app.trypost.it/mcp/trypost` |
+    | **Authentication** | **OAuth** |
+    | **Access** | **Personal** |
+
+    **OAuth credentials**(Client ID와 Secret)는 비워 둡니다. TryPost는 동적 클라이언트 등록을 적용한 OAuth 2.1을 사용합니다. Devin이 URL에서 `/.well-known`을 찾아 자동으로 등록합니다.
+
+    **Access**를 **Personal**로 설정하면 각 Devin 구성원이 본인의 TryPost 계정으로 로그인합니다. **Organization**은 모든 구성원의 세션이 TryPost 로그인 하나를 공유하므로 워크스페이스 로그인을 공유하려는 경우에만 사용합니다. **Personal**을 선택해도 다른 조직 구성원이 내 Devin 세션을 열 수 있습니다.
+
+    **Auth Header**와 **None**은 선택하지 않습니다. TryPost API 키도 붙여 넣지 않습니다.
+  </Step>
+  <Step title="저장하고 세션 시작">
+    **Save**를 클릭합니다.
+
+    OAuth를 완료하기 전에는 **Test listing tools**가 실패할 수 있습니다. OAuth는 저장할 때 진행하지 않고 **첫 Devin 세션**에서 진행합니다. 새 Cloud 세션을 시작하거나 Slack 또는 Teams에서 Devin을 태그한 뒤 TryPost 사용을 요청합니다. Devin이 브라우저를 열면 로그인하고 **워크스페이스:** 항목에서 연결할 워크스페이스를 고른 뒤 **승인**을 클릭합니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="연결 확인">
+    해당 세션에서 다음과 같이 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+
+    Devin이 TryPost 도구를 호출합니다. 도구를 사용하지 않고 답하면 **TryPost** MCP 서버를 쓰라고 요청하세요. [도구 레퍼런스](/ko/ai/tools-reference)에서 전체 도구와 권장 작업 순서를 확인하세요. 채널과 콘텐츠 유형을 고른 뒤 미디어를 첨부해 게시물을 만들고, 미리 본 다음 게시합니다.
+  </Step>
+</Steps>
+
+## 인증
+
+TryPost MCP는 **OAuth** 인증만 받습니다. 브라우저에서 `mcp:use` 범위로 로그인합니다. **설정 → API**의 개인 액세스 토큰은 [REST API](/ko/api-reference/introduction)에서만 쓸 수 있습니다. `/mcp/trypost`는 이 토큰을 받지 않습니다.
+
+<Warning>
+  Devin에 **Auth Header**, Bearer 토큰, TryPost API 키 입력란이 있으면 비워 두고 **OAuth**를 선택합니다. API 키를 붙여 넣으면 `403 MCP OAuth authorization required`를 반환합니다.
+</Warning>
+
+Devin의 **OAuth credentials**는 비워 둡니다. Client ID와 Secret은 동적 클라이언트 등록을 거부하는 서비스에서만 필요합니다. TryPost는 동적 등록을 지원합니다.
+
+Cloud, CLI, Cascade는 OAuth 세션을 따로 저장합니다. Cloud에서 로그인해도 CLI에는 따로 로그인해야 합니다.
+
+TryPost 워크스페이스의 **설정 → MCP**에서 연결한 어시스턴트를 관리할 수 있습니다.
+
+## 할 수 있는 작업
+
+연결을 승인하면 Devin에서 다음 작업을 할 수 있습니다.
+
+| 작업 | 예시 |
+|------|----------|
+| **게시물** | 목록 조회, 만들기, 수정, 예약, 대기열에 추가, 게시, 미리보기, 삭제, 승인, 지표 가져오기 |
+| **미디어** | 공개 URL에서 첨부, 로컬 파일 업로드, 다른 게시물에 이미 첨부한 파일 재사용. 로컬 파일을 올리려면 업로드 명령을 직접 실행합니다. CLI 에이전트는 직접 실행할 수 있습니다. |
+| **계정** | 연결한 소셜 계정 조회, 게시 시간 설정, 대기열 관리, Pinterest 보드 및 Discord 채널 조회 |
+| **워크스페이스** | 현재 워크스페이스 조회, 아이디어, 서명, 라벨, 웹훅, Repurpose, API 키 관리, 분석 데이터 조회 |
+
+일부 작업은 워크스페이스 권한이 필요합니다. 승인에는 직접 게시 권한이 필요하고, 게시 시간과 웹훅, API 키는 관리자가 설정합니다. [권한](/ko/ai/introduction#permissions)을 참고하세요.
+
+게시하려면 Pinterest에 `board_id`, Discord에 `channel_id`, TikTok에 `privacy_level`이 필요합니다. Devin에 먼저 보드나 채널 목록을 요청하세요. 자세한 설명과 도구 이름은 [도구 레퍼런스](/ko/ai/tools-reference)를 참고하세요.
+
+Devin Cloud에서는 웹 세션과 [Slack](https://docs.devin.ai/integrations/slack) 또는 [Microsoft Teams](https://docs.devin.ai/integrations/microsoft-teams)에서 시작한 세션에서 같은 사용자 지정 서버를 쓸 수 있습니다.
+
+## Devin CLI 및 Devin Local {#devin-cli-and-devin-local}
+
+[Devin CLI](https://docs.devin.ai/cli/extensibility/mcp/configuration)와 [Devin Local](https://docs.devin.ai/desktop/devin-local)은 같은 설정을 사용합니다. Devin Local은 Devin Desktop의 새 탭에서 기본으로 실행되는 에이전트입니다. URL 필드에는 `"url"`을 씁니다. `"serverUrl"`을 쓰는 환경은 Cascade입니다.
+
+CLI가 없다면 설치합니다.
+
+```bash
+curl -fsSL https://cli.devin.ai/install.sh | bash
+```
+
+Devin Local과 CLI는 서버를 허용할 때까지 **MCP 도구를 호출할 때마다 확인을 요청합니다**. Cascade는 이렇게 요청하지 않습니다. TryPost에 연결한 뒤에도 Devin이 도구를 호출하지 않는다면 확인 요청을 승인하거나 `permissions.allow`에 `mcp__trypost__*`를 추가합니다.
+
+<Steps>
+  <Step title="서버 추가">
+    ```bash
+    devin mcp add trypost https://app.trypost.it/mcp/trypost
+    ```
+
+    기본 범위는 **로컬**입니다. Git 추적에서 제외한 `.devin/mcp_config.local.json`을 사용합니다. `-s`로 범위를 바꿀 수 있습니다.
+
+    | 범위 | 명령 | 파일 |
+    |-------|---------|------|
+    | 로컬(기본값) | `devin mcp add trypost <URL>` | `.devin/mcp_config.local.json` |
+    | 프로젝트(공유) | `devin mcp add -s project trypost <URL>` | `.devin/mcp_config.json` |
+    | 사용자(모든 프로젝트) | `devin mcp add -s user trypost <URL>` | `~/.config/devin/mcp_config.json`(Windows는 `%APPDATA%\devin\mcp_config.json`) |
+  </Step>
+  <Step title="로그인">
+    ```bash
+    devin mcp login trypost
+    ```
+
+    브라우저에서 TryPost 로그인을 완료합니다. **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭합니다. 처음 도구를 쓸 때도 이 절차가 열릴 수 있습니다. `--scopes`는 지정하지 마세요. Devin이 서버에서 찾은 `mcp:use` 범위가 TryPost에 필요하므로 사용자 지정 범위 목록을 쓰면 실패합니다.
+
+    나중에 다시 로그인하려면 다음을 실행합니다.
+
+    ```bash
+    devin mcp logout trypost
+    devin mcp login trypost
+    ```
+
+    서버를 제거하려면 `devin mcp remove trypost`를 실행합니다.
+  </Step>
+  <Step title="연결 확인">
+    ```bash
+    devin mcp list
+    devin mcp get trypost
+    ```
+
+    CLI 또는 Devin Local 탭에서 Devin에 다음과 같이 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+  </Step>
+</Steps>
+
+동일한 JSON 설정입니다. `Authorization` 헤더와 `serverUrl`은 설정하지 않습니다.
+
+```json
+{
+  "mcpServers": {
+    "trypost": {
+      "url": "https://app.trypost.it/mcp/trypost",
+      "transport": "http"
+    }
+  }
+}
+```
+
+`transport`는 선택 항목입니다. URL을 지정하면 기본값은 Streamable HTTP입니다. `"sse"`, `headers`, `oauthClientId`, `oauthClientSecret`은 설정하지 마세요.
+
+CLI v3000.3(Local 3.6) 이전에는 기본 `config.json` 파일의 `mcpServers` 아래에 MCP 서버를 저장했습니다. 현재 버전은 위에서 안내한 전용 `mcp_config.json` 파일을 사용하며, 시작할 때 이전 키를 옮깁니다. 일부 Devin Local 문서에는 아직 `.devin/config.json`이 표시됩니다. 해당 파일에 `mcpServers`가 있으면 CLI가 다음 시작 시 옮깁니다.
+
+## Devin Desktop(Cascade)
+
+Devin Desktop의 새 탭에서는 [Devin Local](#devin-cli-and-devin-local)을 사용합니다. Cascade 파일을 설정해도 새 탭에서는 TryPost를 쓸 수 없으므로 CLI 설정도 추가하세요.
+
+기존 **Cascade** 에이전트는 별도 파일과 `"serverUrl"`을 사용합니다. Enterprise 조직에서는 관리자가 설정에서 MCP를 켜야 할 수 있습니다. Cascade는 모든 MCP 서버를 합쳐 **최대 100개 도구**를 로드합니다. 다른 서버가 한도를 채우면 TryPost MCP 설정 페이지에서 쓰지 않는 도구를 끄세요.
+
+<Steps>
+  <Step title="MCP 설정 열기">
+    Cascade 패널 오른쪽 위의 **MCPs**를 클릭하거나 **Devin Settings → Cascade → MCP Servers**로 이동한 뒤 **View raw config**를 엽니다. 파일을 직접 편집해도 됩니다.
+
+    - Desktop Cascade: `~/.codeium/windsurf/mcp_config.json`
+    - JetBrains의 Windsurf 플러그인: **Settings → Tools → Windsurf Settings → Add Server**, 원본 파일은 `~/.codeium/mcp_config.json`
+  </Step>
+  <Step title="TryPost 추가">
+    ```json
+    {
+      "mcpServers": {
+        "trypost": {
+          "serverUrl": "https://app.trypost.it/mcp/trypost"
+        }
+      }
+    }
+    ```
+
+    `headers`나 TryPost API 키는 넣지 않습니다. 저장 후 MCP를 새로 고치거나 창을 다시 로드하세요.
+  </Step>
+  <Step title="로그인하고 연결 확인">
+    TryPost 도구를 호출하면 Cascade가 브라우저를 엽니다. **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭한 뒤 다음과 같이 요청합니다.
+
+    ```
+    List all my TryPost social accounts
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Cascade는 `"serverUrl"`을 쓰고, Devin Local과 CLI는 `"url"`을 씁니다. [Devin 공식 문서](https://docs.devin.ai/work-with-devin/devin-mcp)에 따르면 필드 이름을 잘못 쓰면 오류를 표시하지 않고 해당 값을 무시합니다.
+</Tip>
+
+## 셀프 호스팅
+
+Cloud URL을 직접 호스팅하는 인스턴스의 URL로 바꿉니다.
+
+```
+{APP_URL}/mcp/trypost
+```
+
+예시 URL은 `https://trypost.yourdomain.com/mcp/trypost`입니다.
+
+<Accordion title="공개 URL과 로컬 URL">
+  **Devin Cloud**는 Cognition 인프라에서 MCP 서버에 접속합니다. `localhost`, `127.0.0.1`, 사설 LAN 주소는 연결할 수 없습니다. 외부 인터넷에서 HTTPS로 인스턴스에 접속할 수 있어야 합니다.
+
+  **Devin CLI 및 Devin Desktop**은 내 기기에서 실행하므로 비공개 `{APP_URL}`이나 `http://127.0.0.1:.../mcp/trypost`를 사용할 수 있습니다.
+
+  연결을 승인하면 OAuth가 해당 인스턴스의 TryPost 로그인 화면을 엽니다. 설정에 개인 액세스 토큰은 넣지 마세요.
+</Accordion>
+
+## 문제 해결
+
+<AccordionGroup>
+  <Accordion title="mcp.devin.ai 또는 cog_ 키를 추가함">
+    해당 주소는 다른 클라이언트에 Devin을 도구로 제공하는 [Devin의 MCP 서버](https://docs.devin.ai/work-with-devin/devin-mcp)입니다. 이 설정을 지우세요. TryPost에는 `https://app.trypost.it/mcp/trypost`를 사용하고 OAuth로 연결합니다. Devin과 TryPost의 API 키는 모두 필요하지 않습니다.
+  </Accordion>
+  <Accordion title="Add a custom MCP가 표시되지 않음">
+    **Manage MCP Servers** 권한이 필요합니다. 조직 관리자에게 요청하거나 **Suggest MCP Integration**을 사용하세요. Cloud에서 OAuth를 마칠 때도 같은 권한이 필요합니다.
+  </Accordion>
+  <Accordion title="Save 직후 Test listing tools에 실패함">
+    OAuth는 저장할 때가 아니라 최초 세션에서 인증하므로 이 단계에서 실패할 수 있습니다. Cloud 세션을 시작하고 브라우저에서 **승인**을 클릭한 뒤 다시 시도하세요.
+  </Accordion>
+  <Accordion title="서버를 추가했지만 Devin이 TryPost 도구를 호출하지 않음">
+    사용 중인 환경(Cloud 세션, `devin mcp login`, Cascade)에서 OAuth를 완료하세요. 토큰은 환경별로 따로 저장합니다. **새** 세션을 시작하고 **TryPost** MCP 서버를 쓰도록 요청합니다.
+
+    Devin Local과 CLI에서는 MCP 권한을 묻는 창에서 승인하거나 `mcp__trypost__*`를 허용합니다. Cascade는 같은 방식으로 승인 여부를 묻지 않습니다. 세션 로그에서 MCP 오류를 확인하세요.
+  </Accordion>
+  <Accordion title="Auth required, AuthRequired 또는 Needs auth">
+    OAuth 인증이 없거나 만료됐을 때 Devin CLI 또는 Local이 표시하는 문구입니다. `devin mcp login trypost`를 실행하거나 Devin Local의 MCP 카드에서 **Authenticate**를 클릭합니다. Cloud에서는 새 세션을 시작하고 **승인**을 클릭하세요.
+  </Accordion>
+  <Accordion title="devin mcp login에 --scopes를 지정함">
+    플래그를 빼고 다시 로그인합니다. `--scopes read,write`처럼 사용자 지정 목록을 지정하면 TryPost의 `mcp:use` 범위가 빠져 도구를 승인할 수 없습니다.
+  </Accordion>
+  <Accordion title="설정은 맞는데 서버가 표시되지 않음(Desktop 또는 CLI)">
+    URL 키를 확인하세요. Cascade는 `"serverUrl"`을 쓰고 CLI와 Devin Local은 `"url"`을 씁니다. 잘못된 키를 쓰면 오류를 표시하지 않고 무시합니다. 에이전트가 읽는 파일을 편집했는지도 확인하세요. Cascade는 `.devin/mcp_config.json`을 읽지 않습니다.
+  </Accordion>
+  <Accordion title="devin mcp add가 편집한 파일을 갱신하지 않음">
+    기본 범위는 **로컬**이므로 `.devin/mcp_config.local.json`을 갱신합니다. `~/.config/devin/mcp_config.json`을 갱신하려면 `-s user`를 지정합니다. 프로젝트 범위는 `-s project`를 지정하거나, 로컬 파일을 직접 편집하세요.
+  </Accordion>
+  <Accordion title="HTTP 402 — Active subscription required">
+    OAuth 승인은 완료했지만 TryPost 계정이 활성 상태가 아닙니다. [app.trypost.it](https://app.trypost.it)에서 요금제를 선택한 뒤 다시 연결하세요. 직접 호스팅하는 인스턴스에서는 구독을 확인하지 않습니다. [소개](/ko/ai/introduction#troubleshooting)를 참고하세요.
+  </Accordion>
+  <Accordion title="HTTP 401 또는 재로그인 요청">
+    OAuth 세션이 만료됐거나 취소됐습니다. Cloud에서는 새 세션을 시작해 다시 승인합니다. CLI에서는 `devin mcp logout trypost`와 `devin mcp login trypost`를 차례로 실행합니다. Cascade에서는 도구를 호출한 뒤 브라우저 인증을 완료합니다.
+  </Accordion>
+  <Accordion title="HTTP 403 — MCP OAuth authorization required">
+    API 키(개인 액세스 토큰)나 `mcp:use` 범위가 없는 OAuth 토큰으로 요청한 경우입니다. `Authorization` 헤더 또는 Auth Header를 지우고 OAuth로 로그인하세요.
+  </Accordion>
+  <Accordion title="Devin Cloud가 직접 호스팅한 인스턴스에 접속할 수 없음">
+    TryPost Cloud는 이미 외부에서 접속할 수 있습니다. 직접 호스팅한다면 외부 인터넷에서 HTTPS로 URL에 접속할 수 있어야 합니다. `localhost`는 CLI와 Desktop에서만 작동합니다.
+  </Accordion>
+  <Accordion title="CLI에서 로그인할 때 브라우저가 열리지 않음">
+    SSH나 컨테이너에서 `devin mcp login`은 브라우저를 열지 않고 인증 URL을 출력합니다. URL을 로컬 브라우저에 붙여 넣고 워크스페이스를 고른 뒤 **승인**을 클릭하면 CLI가 콜백을 처리합니다. 루프백 포트가 막혔다면 콜백을 받을 수 있는 기기에서 OAuth를 완료하거나 API 키로 [REST API](/ko/api-reference/introduction)를 사용합니다. API 키는 워크스페이스 관리자만 발급할 수 있습니다.
+  </Accordion>
+  <Accordion title="Enterprise 팀에서 서버를 차단함">
+    Devin 관리자는 MCP를 끄거나 팀 설정에서 먼저 켜도록 요구하거나, 허용한 서버에만 연결을 열 수 있습니다. Enterprise에서는 관리자가 Cascade를 켜기 전까지 비활성 상태입니다. Teams나 Enterprise 요금제에서 TryPost에 연결할 수 없다면 관리자에게 `https://app.trypost.it/mcp/trypost` 또는 내 `{APP_URL}/mcp/trypost`의 사용자 지정 HTTP 서버를 허용해 달라고 요청하세요.
+  </Accordion>
+</AccordionGroup>
+
+## 프롬프트 예시
+
+```
+Show me all my connected social media accounts
+```
+
+```
+Create a draft LinkedIn post for tomorrow at 9am New York time
+```
+
+```
+What posts do I have scheduled for this week?
+```
+
+```
+Attach the image at <a public image URL> to my draft, then show me the exact text each network will get
+```
+
+```
+Create a label called "Campaign" with color #f59e0b
+```
+
+## 관련 문서
+
+- [소개](/ko/ai/introduction) — MCP 개요, 인증, 공통 문제 해결
+- [도구 레퍼런스](/ko/ai/tools-reference) — 전체 도구와 매개변수, 게시 절차
+- [Devin 사용자 지정 MCP](https://docs.devin.ai/work-with-devin/mcp) — Cloud 마켓플레이스와 **Add a custom MCP**
+- [Devin CLI MCP 설정](https://docs.devin.ai/cli/extensibility/mcp/configuration) — `devin mcp add`, `login`, 범위
+- [Devin Desktop FAQ](https://docs.devin.ai/desktop/devin-desktop-faq) — Desktop, Devin Local, Cascade의 차이
+- [Devin Local](https://docs.devin.ai/desktop/devin-local) — Desktop 기본 에이전트, MCP 권한, Needs auth

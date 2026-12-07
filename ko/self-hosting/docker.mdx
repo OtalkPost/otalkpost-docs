@@ -1,0 +1,352 @@
+---
+title: Docker
+description: Docker Compose로 TryPost를 실행하세요
+icon: "docker"
+---
+
+# Docker
+
+TryPost는 Compose 파일 두 가지를 제공합니다.
+
+| 파일 | 용도 |
+|------|---------|
+| `compose.prod.yaml` | **프로덕션 셀프 호스팅**. `ghcr.io/trypostit/trypost:latest` 이미지를 가져오고 Postgres, Redis, Horizon, Reverb, 스케줄러를 실행합니다. Caddy TLS도 선택할 수 있습니다. |
+| `compose.yaml` | 로컬 개발. 소스에서 빌드하고 저장소를 바인드 마운트합니다. Mailpit과 Vite도 실행합니다. |
+
+## Compose 데이터베이스 {#which-database-compose-gives-you}
+
+두 파일 모두 **PostgreSQL 16**을 포함합니다. TryPost Cloud도 PostgreSQL을 씁니다.
+
+앱은 MySQL도 지원합니다. MySQL은 Compose 파일에 들어 있지 않으므로 Docker에서 MySQL을 쓰려면 자체 MySQL에 연결하고 Compose 파일에서 PostgreSQL을 빼세요. **`depends_on` 항목도 지워야** Compose가 존재하지 않는 서비스를 기다리다 실패하지 않습니다.
+
+```yaml
+services:
+  app:
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: your-mysql-host
+      DB_PORT: "3306"
+      DB_DATABASE: trypost
+      DB_USERNAME: trypost
+      DB_PASSWORD: your_password
+    depends_on:
+      redis:
+        condition: service_healthy
+```
+
+그다음 `pgsql:` 서비스와 해당 서비스에서 선언한 `pgdata` 볼륨을 삭제하세요.
+
+<Note>
+  컨테이너는 `pg_isready`로 데이터베이스가 준비됐는지 확인합니다. MySQL의 준비 상태는 확인할 수 없으므로 60초 뒤 확인을 중단하고 마이그레이션을 정상 실행합니다. 데이터는 그대로 유지되며 **시작할 때마다 약 1분이 더 걸립니다**.
+</Note>
+
+두 데이터베이스의 차이는 [데이터베이스](/ko/self-hosting/configuration#database)를 참고하세요.
+
+## 요구 사항
+
+- Docker Desktop (Mac, Windows) 또는 Docker Engine (Linux)
+- Docker Compose v2
+
+---
+
+## 프로덕션 셀프 호스팅 {#production-self-hosting}
+
+서버에 PHP나 Node.js를 따로 설치할 필요가 없습니다. 공식 이미지(`ghcr.io/trypostit/trypost`, amd64 및 arm64)는 Alpine과 PHP 8.5를 기반으로 빌드합니다. 빌드한 프런트엔드, GD, HEIC를 지원하는 Imagick이 들어 있습니다. Inertia SSR 번들도 포함하지만 TryPost는 SSR을 실행하지 않으므로 `INERTIA_SSR_ENABLED`를 설정하지 마세요.
+
+### 사용자와 컨테이너의 작업
+
+| 사용자 (한 번) | 진입점 / Supervisor (자동) |
+|------------|-------------------------------------|
+| `APP_URL`, DB 비밀번호, `REVERB_APP_SECRET`을 먼저 설정한 뒤 `APP_KEY`와 **`PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY`**를 설정 | 데이터베이스가 준비되면 마이그레이션 |
+| `docker compose … up -d` 실행 | 환경 변수에서 Passport 키를 읽고, 필요하면 `storage:link`를 실행한 뒤 Personal Access Client를 생성 |
+| `db:seed`(요금제), `UserSeeder` 실행 | 설정, 라우트, 뷰, 이벤트 캐시 생성 |
+| Caddy TLS 프로필 사용 (선택 사항) | nginx, php-fpm, **Horizon**, **Reverb**, **`schedule:work`** 실행 |
+
+### 1. 저장소 복제
+
+```bash
+git clone https://github.com/trypostit/trypost.git
+cd trypost
+```
+
+저장소에서 필요한 파일은 `compose.prod.yaml`과, 필요하면 `Caddyfile`입니다. 앱 이미지는 GHCR에서 가져옵니다.
+
+### 2. 시크릿을 설정하고 앱 키와 Passport 키 생성
+
+이 파일로 **`docker compose` 명령을 실행하기 전에** `compose.prod.yaml`을 수정하세요. PostgreSQL을 처음 시작할 때 당시의 `POSTGRES_PASSWORD`를 사용해 `pgdata` 볼륨을 만듭니다. 이후 환경 변수에서 값을 바꿔도 PostgreSQL은 이를 무시합니다. 다음 값을 설정하세요.
+
+- `APP_URL` — 공개 URL (예를 들어 `https://post.yourdomain.com`)
+- `DB_PASSWORD` / `POSTGRES_PASSWORD` — 같은 값을 지정
+- `REVERB_APP_SECRET`
+
+이제 앱 키를 생성하세요. `--no-deps`를 쓰면 이 명령을 실행하는 동안 PostgreSQL과 Redis를 시작하지 않습니다.
+
+```bash
+docker compose -f compose.prod.yaml run --rm --no-deps app php artisan key:generate --show
+```
+
+`APP_KEY`에 생성한 값을 붙여넣으세요.
+
+프로덕션에서는 **`PASSPORT_PRIVATE_KEY`와 `PASSPORT_PUBLIC_KEY`가 필수입니다**. `storage/` 아래 키 파일은 영속 볼륨에 저장하지 않으며, 키 환경 변수를 설정하지 않으면 컨테이너가 시작 중에 종료됩니다. 키를 한 번 생성한 뒤 두 파일의 내용을 출력하세요.
+
+```bash
+docker compose -f compose.prod.yaml run --rm --no-deps app sh -c \
+  'php artisan passport:keys --force >/dev/null && cat storage/oauth-private.key storage/oauth-public.key'
+```
+
+각 PEM을 해당 환경 변수에 YAML 블록 스칼라로 붙여넣으세요. 줄바꿈을 리터럴 `\n`으로 써서 한 줄로 넣어도 됩니다.
+
+```yaml
+PASSPORT_PRIVATE_KEY: |
+  -----BEGIN PRIVATE KEY-----
+  ...
+  -----END PRIVATE KEY-----
+PASSPORT_PUBLIC_KEY: |
+  -----BEGIN PUBLIC KEY-----
+  ...
+  -----END PUBLIC KEY-----
+```
+
+사용자가 API 토큰이나 MCP 토큰을 발급받은 뒤에는 키를 다시 생성하지 마세요.
+
+`REVERB_APP_KEY`는 공식 프런트엔드 번들에 포함한 키와 일치해야 합니다. 이미지를 다시 빌드하는 경우에만 `trypost-reverb-key`를 바꿀 수 있습니다.
+
+`compose.prod.yaml`에는 대기열, 캐시, 세션, 브로드캐스트용 Redis·Reverb·데이터베이스를 이미 설정해 두었습니다. `FILESYSTEM_DISK`도 `public`으로 설정해 두었습니다. 같은 파일에서 **메일**과 선택 사항인 소셜 연동·AI 인증 정보를 설정하세요. `MAIL_MAILER`의 기본값인 `log`는 이메일을 보내지 않고 로그에 기록합니다. SMTP를 쓸 때는 파일 주석의 `tls` 대신 포트 587에 `MAIL_SCHEME=smtp`, 포트 465에 `smtps`를 지정하세요. [설정](/ko/self-hosting/configuration)을 참고하세요.
+
+### 3. 서비스 시작
+
+```bash
+docker compose -f compose.prod.yaml up -d
+```
+
+처음 시작할 때 진입점은 아래 작업을 합니다.
+
+- 데이터베이스가 준비될 때까지 기다립니다. PostgreSQL에서만 정상적으로 확인하며, MySQL은 앞의 설명을 참고하세요.
+- 마이그레이션을 실행합니다.
+- 릴리스 항목을 동기화합니다 (`changelog:sync`).
+- 스토리지 링크가 없으면 `storage:link`를 실행합니다. 나중에 S3나 R2로 바꾸면 이 링크는 쓰지 않습니다.
+- `PASSPORT_PRIVATE_KEY`와 `PASSPORT_PUBLIC_KEY`에서 Passport 키를 불러옵니다. 프로덕션에서 값을 설정하지 않으면 종료합니다.
+- Passport Personal Access Client가 없으면 생성합니다 (`PassportSeeder`).
+- 설정, 라우트, 뷰, 이벤트를 캐시합니다.
+- nginx, php-fpm, Horizon, Reverb, `schedule:work`를 실행합니다.
+
+관리자 계정과 요금제 레코드는 다음 단계에서 직접 만드세요.
+
+### 4. 요금제와 관리자 초기 데이터 (한 번만 실행)
+
+```bash
+docker compose -f compose.prod.yaml exec app php artisan db:seed --force
+docker compose -f compose.prod.yaml exec app php artisan db:seed --class=UserSeeder --force
+```
+
+| 시더 | 용도 |
+|--------|---------|
+| `DatabaseSeeder` | 요금제 레코드 생성, Passport Personal Access Client 준비 (여러 번 실행해도 클라이언트가 중복되지 않음) |
+| `UserSeeder` | 관리자 계정 생성 (`admin@trypost.it` / `password`) |
+
+처음 로그인하면 관리자 비밀번호를 바꾸세요. 추가 계정은 **설정** → **멤버**에서 워크스페이스에 초대해 만드세요.
+
+<Tip>
+  프로덕션에서는 `up` 전에 설정한 `PASSPORT_*` 환경 변수에서 Passport **키**를 읽습니다. 진입점에서 `PassportSeeder`도 실행하므로 클라이언트를 직접 만들지 않아도 API 키를 발급할 수 있습니다. MCP는 같은 키로 OAuth(`mcp:use`)를 사용합니다. API 키의 Bearer 헤더는 REST API에서 씁니다. 요금제와 관리자 계정을 준비하려면 `db:seed`와 `UserSeeder`를 실행하세요.
+</Tip>
+
+### 5. Caddy로 HTTPS 설정 (선택 사항)
+
+1. DNS가 호스트를 가리키게 하세요.
+2. `APP_URL`을 `https://your-domain`으로 설정하고 `caddy` 서비스에 `APP_DOMAIN`을 지정하세요.
+3. 프록시 프로필을 켜서 시작하세요.
+
+```bash
+docker compose -f compose.prod.yaml --profile proxy up -d
+```
+
+프로필을 쓰지 않으면 앱은 `http://localhost:8000`에서 요청을 받습니다.
+
+### 6. 동작 확인
+
+```bash
+docker compose -f compose.prod.yaml exec app php artisan horizon:status
+docker compose -f compose.prod.yaml logs -f app
+```
+
+1. `APP_URL`을 열고 관리자로 로그인하세요.
+2. **설정** → **API**에서 API 키를 만드세요. Passport 키와 Personal Access Client를 올바르게 설정했으면 발급할 수 있습니다.
+3. AI 어시스턴트를 쓴다면 **설정** → **MCP**에서 OAuth로 MCP 클라이언트를 연결하세요.
+4. 게시물을 예약하고 Horizon이 실행 중인지 확인하세요.
+
+### 접속 주소
+
+| 서비스 | URL |
+|---------|-----|
+| TryPost | `http://localhost:8000` 또는 지정한 `APP_URL` |
+| Reverb | 포트 `8080`. 컨테이너의 nginx가 `/app/`와 `/apps/`를 프록시합니다. |
+
+### 커스텀 도메인에서 Reverb 사용
+
+공식 이미지는 빌드할 때 `VITE_REVERB_*`를 `localhost:8080`으로 설정합니다. 자체 도메인에서 HTTPS를 쓰려면 이미지를 다시 빌드하세요.
+
+```bash
+docker build \
+  --build-arg VITE_REVERB_HOST=post.yourdomain.com \
+  --build-arg VITE_REVERB_PORT=443 \
+  --build-arg VITE_REVERB_SCHEME=https \
+  --build-arg VITE_REVERB_APP_KEY=trypost-reverb-key \
+  -t trypost-app:custom \
+  -f docker/Dockerfile \
+  --target production \
+  .
+```
+
+`compose.prod.yaml`에서 새 이미지를 가리키게 하세요. 실행 시점의 `REVERB_HOST` / `PORT` / `SCHEME`만 바꾸면 브라우저 클라이언트에는 적용되지 않습니다.
+
+모든 `VITE_*` 값도 같은 방식으로 빌드할 때 적용합니다. Dockerfile은 `VITE_APP_NAME`, `VITE_POSTHOG_ENABLED`, `VITE_POSTHOG_API_KEY`, `VITE_POSTHOG_HOST`도 빌드 인자로 받습니다.
+
+### 프로덕션에서 자주 쓰는 명령
+
+```bash
+docker compose -f compose.prod.yaml logs -f app
+docker compose -f compose.prod.yaml exec app php artisan horizon:status
+docker compose -f compose.prod.yaml exec app php artisan migrate --force
+docker compose -f compose.prod.yaml down
+```
+
+### 새 버전으로 업데이트 {#update-to-a-new-version}
+
+새 컨테이너는 시작 시 `migrate --force`를 실행합니다. 컨테이너를 다시 만들기 **전에** 데이터베이스를 백업하세요.
+
+```bash
+docker compose -f compose.prod.yaml exec -T app sh -c 'PGPASSWORD="$DB_PASSWORD" pg_dump -h "$DB_HOST" -U "$DB_USERNAME" -d "$DB_DATABASE" -Fc' > trypost-$(date +%F).dump
+docker compose -f compose.prod.yaml pull app
+docker compose -f compose.prod.yaml up -d
+```
+
+`compose.prod.yaml`은 릴리스마다 바뀌는 `ghcr.io/trypostit/trypost:latest`를 씁니다. 업데이트할 때 예고 없이 메이저 버전이 바뀌지 않게 메이저 태그(`ghcr.io/trypostit/trypost:2`)를 지정하세요. 전체 버전(`2.0.0`)과 `major.minor` 태그도 제공합니다.
+
+<Note>
+  기존 인스턴스를 새 버전으로 올리기 전에 데이터베이스를 백업하고 [업그레이드](/ko/self-hosting/upgrading)를 읽으세요. 일부 릴리스는 스키마와 데이터도 함께 바꿉니다. 컨테이너는 시작할 때 `migrate --force`를 실행합니다.
+</Note>
+
+---
+
+## 로컬 개발 {#local-development}
+
+소스 디렉터리를 바인드 마운트하려면 `compose.yaml`을 쓰세요.
+
+### 1. 저장소를 복제하고 실행
+
+```bash
+git clone https://github.com/trypostit/trypost.git
+cd trypost
+docker compose up -d
+```
+
+처음 시작할 때 진입점은 필요에 따라 `docker/.env.docker.example`에서 `.env`를 복사하고 Composer와 npm 의존성을 설치합니다. 또 `APP_KEY`를 만들고 마이그레이션, `storage:link`, `passport:keys`를 실행하며 Passport Personal Access Client를 생성합니다. 따라서 아래 `db:seed`는 요금제와 관리자 계정을 초기화할 때만 필요합니다. Supervisor가 Horizon, Reverb, 스케줄러, Vite를 시작합니다.
+
+Docker 예제의 기본 `FILESYSTEM_DISK`에는 공개 URL이 없어 설정을 바꿔야 업로드한 미디어를 제공할 수 있습니다. `.env`에 `FILESYSTEM_DISK=public`을 설정하고 `storage:link`를 실행했는지 확인하거나, `s3` 또는 `r2`를 쓰세요. [파일 스토리지](/ko/self-hosting/configuration#file-storage)를 참고하세요.
+
+### 2. 관리자 계정과 Passport 클라이언트 초기화
+
+```bash
+docker compose exec app php artisan db:seed
+docker compose exec app php artisan db:seed --class=UserSeeder
+```
+
+새 데이터베이스라면 기존 테이블을 지우고 다시 만들 수도 있습니다.
+
+```bash
+docker compose exec app php artisan migrate:fresh --seed
+docker compose exec app php artisan db:seed --class=UserSeeder
+```
+
+<Warning>
+  `migrate:fresh`는 **모든 테이블을 삭제합니다**.
+</Warning>
+
+| 필드 | 값 |
+|---|---|
+| 이메일 | `admin@trypost.it` |
+| 비밀번호 | `password` |
+
+### 개발 환경 접속 주소
+
+| 서비스 | URL |
+|---------|-----|
+| TryPost | `http://localhost:8000` 또는 지정한 `APP_PORT` |
+| Mailpit | `http://localhost:8025` |
+| Vite HMR | `http://localhost:5173` |
+| Postgres | `localhost:5432` |
+| Redis | `localhost:6379` |
+| Reverb | `localhost:8080` |
+
+### 개발 환경에서 자주 쓰는 명령
+
+```bash
+docker compose up -d
+docker compose down
+docker compose logs -f app
+docker compose exec app php artisan <command>
+```
+
+## 문제 해결
+
+### 포트 충돌
+
+```env
+APP_PORT=8001
+FORWARD_DB_PORT=5433
+FORWARD_MAILPIT_UI_PORT=8026
+```
+
+### 권한 문제 (Linux)
+
+```bash
+sudo chown -R $USER: .
+```
+
+### 데이터베이스 연결 거부
+
+```bash
+docker compose ps
+# or
+docker compose -f compose.prod.yaml ps
+```
+
+### DB 비밀번호 변경 후 `password authentication failed` 오류
+
+PostgreSQL은 처음 시작할 때 설정한 비밀번호를 유지합니다. `pgdata` 볼륨이 이미 있으면 나중에 `POSTGRES_PASSWORD`를 바꿔도 적용하지 않습니다. 저장한 데이터가 없는 새 설치라면 볼륨을 삭제하고 다시 시작하세요.
+
+```bash
+docker compose -f compose.prod.yaml down -v
+docker compose -f compose.prod.yaml up -d
+```
+
+데이터가 있는 설치라면 PostgreSQL에서 직접 `DB_PASSWORD`와 같은 값으로 비밀번호를 변경하세요.
+
+```bash
+docker compose -f compose.prod.yaml exec pgsql psql -U trypost -c "ALTER USER trypost PASSWORD 'your-new-password';"
+```
+
+### MySQL에서 시작이 1분간 지연
+
+예상된 동작입니다. `pg_isready`로는 MySQL 서버가 준비됐는지 확인할 수 없습니다. 60초 뒤 확인을 중단하고 마이그레이션을 정상 실행합니다. `docker compose -f compose.prod.yaml logs -f app`으로 진행 상황을 확인하세요.
+
+### API 키 생성 시 "Personal access client not found" 오류
+
+Passport 클라이언트를 초기화하세요.
+
+```bash
+docker compose -f compose.prod.yaml exec app php artisan db:seed --force
+```
+
+### Horizon이 작업을 처리하지 않음
+
+```bash
+docker compose -f compose.prod.yaml exec app php artisan horizon:status
+docker compose -f compose.prod.yaml logs app | grep -i horizon
+```
+
+## 다음 단계
+
+- [설정](/ko/self-hosting/configuration) — 메일, 스토리지, 소셜 OAuth, AI
+- [프로덕션 설정](/ko/self-hosting/production) — `compose.prod.yaml`을 쓰지 않을 때 서버에 Nginx와 Supervisor 설정
+- [설치](/ko/self-hosting/installation) — Docker 없이 저장소를 복제해 설치

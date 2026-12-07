@@ -1,0 +1,76 @@
+---
+title: "아이디어"
+description: "보드에서 아이디어를 모으고 정리하고 다듬어 게시물을 만듭니다."
+---
+
+**만들기 → 아이디어**에서 아이디어를 기록하고 그룹별로 정리하세요. 아이디어를 충분히 다듬었다면 게시물로 만들 수 있습니다. 사이드바에서 열거나 어느 화면에서나 **새로 만들기** → **아이디어**로 아이디어를 기록하세요.
+
+워크스페이스의 모든 멤버가 아이디어를 추가하고 수정할 수 있습니다.
+
+## 보드와 갤러리
+
+**보드**와 **갤러리**로 보기를 전환할 수 있습니다.
+
+- **보드**에는 그룹별로 열이 하나씩 표시됩니다. 새 워크스페이스는 **할 일**, **진행 중**, **완료**로 시작합니다. 그룹이 없는 아이디어는 **미지정**에 표시됩니다.
+- **갤러리**에는 모든 아이디어가 카드로 표시됩니다. 스크롤하면 더 많은 카드를 불러옵니다.
+
+보드의 각 열은 스크롤할 때마다 아이디어를 10개씩 불러옵니다. 열에 표시하는 숫자는 해당 그룹에 있는 전체 아이디어 수입니다.
+
+## 그룹
+
+- **새 그룹**으로 열을 추가하세요.
+- **이름 변경**으로 이름을 바꾸거나 열의 손잡이를 끌어서 순서를 바꾸세요.
+- **삭제**로 그룹을 삭제하세요. 그룹 안에 있던 아이디어는 **미지정**으로 이동합니다.
+
+## 아이디어 작성
+
+<Steps>
+  <Step title="편집기 열기">
+    **새 아이디어** 또는 **새로 만들기** → **아이디어**를 클릭하세요.
+  </Step>
+  <Step title="내용 입력">
+    제목과 본문을 작성하고 미디어를 추가하세요. 필요한 경우 **그룹**과 **라벨**을 선택하세요. 제목, 본문, 미디어 중 하나 이상을 입력하면 저장할 수 있습니다.
+  </Step>
+  <Step title="저장">
+    **아이디어 저장**을 클릭하세요.
+  </Step>
+</Steps>
+
+편집기에서 **AI 어시스턴트 사용**을 클릭하면 AI가 본문을 작성합니다. **게시물 만들기**를 클릭하면 아이디어 내용을 담은 [게시물 편집기](/ko/knowledge-base/publish/composer)가 열립니다.
+
+## 아이디어 정리
+
+- 카드를 다른 위치나 열로 끌어 놓으세요.
+- 카드 메뉴에서 **복제**, **그룹으로 이동**, **삭제**를 선택할 수 있습니다.
+- **선택**으로 여러 아이디어를 선택한 뒤 **아이디어 3개 삭제**를 클릭하면 한꺼번에 삭제합니다. 버튼의 숫자는 선택한 개수입니다.
+- **그룹**(**미지정** 포함)와 **라벨**로 필터링할 수 있습니다. 라벨 필터를 적용한 상태에서는 카드를 끌 수 없습니다(**아이디어 순서를 변경하려면 라벨 필터를 해제하세요.**).
+
+[피드](/ko/knowledge-base/create/feeds)에서 **아이디어로 저장**으로 저장한 글도 여기에 표시됩니다.
+
+## AI로 아이디어 만들기 {#generate-ideas}
+
+**아이디어 생성**은 다음 세 질문에 답하면 AI로 아이디어를 제안합니다.
+
+1. **어떤 비즈니스인가요?**
+2. **타깃 고객은 누구인가요?**
+3. **더 알려줄 내용이 있나요? (선택)**에는 말투, 다루거나 피할 주제, 출시 예정 소식 등을 넣을 수 있습니다.
+
+제안을 저장하려면 **이 아이디어 사용**을 선택하고, 새 제안을 받으려면 **다시 생성**을 선택하세요. 인터페이스에 설정한 언어로 아이디어를 작성합니다(**설정 →** [환경설정](/ko/knowledge-base/settings/preferences)).
+
+<Note>
+  TryPost를 직접 호스팅하나요? AI 기능을 사용하려면 AI 공급자의 키가 필요합니다. [AI](/ko/self-hosting/ai)를 참고하세요.
+</Note>
+
+## API와 MCP
+
+API와 MCP로 아이디어와 그룹을 관리할 수 있습니다. AI로 아이디어를 만드는 기능은 웹에서 제공하며 API와 MCP에는 없습니다.
+
+| 작업 | REST API | MCP 도구 |
+| --- | --- | --- |
+| 아이디어 목록, 상세 조회 | [아이디어 목록](/ko/api-reference/ideas/list-ideas), [아이디어 조회](/ko/api-reference/ideas/get-idea) | `list-ideas-tool`, `get-idea-tool` |
+| 생성, 수정 | [아이디어 만들기](/ko/api-reference/ideas/create-idea), [아이디어 수정](/ko/api-reference/ideas/update-idea) | `create-idea-tool`, `update-idea-tool` |
+| 이동, 복제 | [아이디어 이동](/ko/api-reference/ideas/move-idea), [아이디어 복제](/ko/api-reference/ideas/duplicate-idea) | `move-ideas-tool`, `duplicate-idea-tool` |
+| 삭제 | [아이디어 하나 삭제](/ko/api-reference/ideas/delete-idea), [아이디어 여러 개 삭제](/ko/api-reference/ideas/delete-ideas) | `delete-ideas-tool` |
+| 그룹 | [아이디어 그룹 목록](/ko/api-reference/idea-stages/list-idea-stages), [아이디어 그룹 만들기](/ko/api-reference/idea-stages/create-idea-stage), [아이디어 그룹 수정](/ko/api-reference/idea-stages/update-idea-stage), [아이디어 그룹 순서 변경](/ko/api-reference/idea-stages/reorder-idea-stages), [아이디어 그룹 삭제](/ko/api-reference/idea-stages/delete-idea-stage) | `list-idea-stages-tool`, `create-idea-stage-tool`, `update-idea-stage-tool`, `reorder-idea-stages-tool`, `delete-idea-stage-tool` |
+
+API와 MCP에서는 그룹을 *idea stages*라고 부릅니다. [MCP 도구 레퍼런스](/ko/ai/tools-reference)를 참고하세요.

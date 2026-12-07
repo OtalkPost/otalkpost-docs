@@ -1,0 +1,36 @@
+---
+title: "서명"
+description: "자주 쓰는 해시태그, 링크, 맺음말 등을 저장하고 게시물 편집기에서 덧붙입니다."
+icon: "signature"
+---
+
+서명은 게시물 끝에 붙여 재사용할 수 있는 문구입니다. 해시태그 묶음, 뉴스레터 링크, 맺음말 등을 넣을 수 있습니다. 서명은 워크스페이스에 속하며 모든 멤버가 같은 목록을 사용합니다.
+
+워크스페이스의 모든 멤버가 서명을 만들고 수정하고 삭제할 수 있습니다. **설정 → 서명**에서 관리하거나 이름으로 검색하세요.
+
+## 서명 만들기
+
+**새 서명**을 클릭하고 "Marketing"이나 "Brand sign-off" 같은 **이름**과 **내용**을 입력하세요. **서명 만들기**를 클릭하세요.
+
+게시물 편집기에서도 서명을 만들 수 있습니다. 서명 선택기를 열고 새 서명을 추가하세요.
+
+## 서명 사용
+
+[게시물 편집기](/ko/knowledge-base/publish/composer)의 도구 모음에서 **서명** 버튼을 클릭하세요. 서명을 검색하고 선택하면 본문 끝에 한 줄을 띄우고 서명 내용을 붙입니다. 서명은 여러 개를 넣을 수 있습니다.
+
+네트워크별로 게시물을 수정하는 중에는 현재 편집 중인 네트워크의 게시물에 서명을 붙입니다.
+
+서명 문구를 게시물에 복사합니다. 나중에 서명을 수정하거나 삭제해도 이전에 해당 서명을 넣은 게시물은 바뀌지 않습니다.
+
+## 수정과 삭제
+
+서명의 **설정**을 클릭해 이름이나 내용을 수정하세요. **삭제**를 클릭하고 확인하면 서명을 삭제합니다.
+
+## API와 MCP
+
+| 작업 | REST | MCP |
+|------|------|-----|
+| 목록 | [서명 목록](/ko/api-reference/signatures/list-signatures) | `list-signatures-tool` |
+| 생성 | [서명 만들기](/ko/api-reference/signatures/create-signature) | `create-signature-tool` |
+| 수정 | [서명 수정](/ko/api-reference/signatures/update-signature) | `update-signature-tool` |
+| 삭제 | [서명 삭제](/ko/api-reference/signatures/delete-signature) | `delete-signature-tool` |

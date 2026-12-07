@@ -1,0 +1,55 @@
+---
+title: "셀프 호스팅"
+description: "자체 인프라에 TryPost를 배포하세요"
+icon: "server"
+---
+
+오픈소스 TryPost를 자체 서버에 설치하고 운영할 수 있습니다. 이 가이드는 설치와 설정부터 프로덕션 운영까지 다룹니다.
+
+<Note>
+  인프라를 직접 관리할 필요가 없다면 별도 설정 없이 [TryPost Cloud](https://app.trypost.it/register)를 이용하세요. 가격과 첫 달 혜택은 [요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing)를 참고하세요.
+</Note>
+
+## 배포 방식 선택
+
+| 방식 | 언제 쓰나요? | 가이드 |
+|------|-----------|-------|
+| **Docker 프로덕션** | Horizon, Reverb, 스케줄러를 미리 설정한 공식 이미지를 쓸 때 | [Docker → 프로덕션](/ko/self-hosting/docker#production-self-hosting) |
+| **서버에 직접 설치** | VPS에 PHP와 Node.js를 직접 설치할 때 | [설치](/ko/self-hosting/installation), [프로덕션 설정](/ko/self-hosting/production) 순서로 진행 |
+| **Docker 개발 환경** | 로컬에서 코드를 수정하고 기여할 때 | [Docker → 로컬 개발](/ko/self-hosting/docker#local-development) |
+
+어느 방식이든 다음 구성이 필요합니다.
+
+1. **앱 키** (`APP_KEY`)
+2. 연결을 설정하고 마이그레이션을 마친 **데이터베이스**
+3. **Redis**와 `QUEUE_CONNECTION=redis` (Horizon)
+4. **Passport 키**와 **Personal Access Client** (REST API 키에 필요하며, MCP OAuth도 Passport 키를 사용)
+5. **관리자 계정** (`UserSeeder`)
+6. 계속 실행하는 **Horizon**, **Reverb**, **스케줄러** (프로덕션용 Docker는 자동으로 시작)
+7. iPhone 사진을 업로드할 때 변환하려면 HEIC를 지원하는 **Imagick** (Docker 이미지에 포함)
+
+## 배포 옵션
+
+<Columns cols={2}>
+  <Card title="수동 설치" icon="terminal" href="/ko/self-hosting/installation">
+    서버에 TryPost를 설치하는 절차
+  </Card>
+  <Card title="Docker" icon="docker" href="/ko/self-hosting/docker">
+    Docker Compose로 로컬 개발 환경이나 프로덕션에 배포
+  </Card>
+</Columns>
+
+## 설정과 운영
+
+<Columns cols={2}>
+  <Card title="설정" icon="gear" href="/ko/self-hosting/configuration">
+    환경 변수, 데이터베이스, 메일, 스토리지 등
+  </Card>
+  <Card title="프로덕션 설정" icon="globe" href="/ko/self-hosting/production">
+    직접 설치한 서버의 Nginx, SSL, Horizon, cron, WebSocket 설정
+  </Card>
+</Columns>
+
+## 서버 요구 사항
+
+소프트웨어와 하드웨어 요구 사항은 [요구 사항](/ko/self-hosting/requirements)을 참고하세요.

@@ -1,0 +1,81 @@
+---
+title: "Claude"
+sidebarTitle: "Claude 웹"
+description: "TryPost를 Claude 웹에 연결해 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/claude.svg"
+---
+
+[Claude](https://claude.ai)는 Claude와 대화할 수 있는 Anthropic의 웹 앱입니다. 데스크톱 앱을 설치하지 않아도 TryPost MCP 서버에 연결해 대화로 소셜 미디어 게시 일정을 관리할 수 있습니다. **Claude Cowork**와 **Claude Desktop**에서도 같은 사용자 지정 커넥터를 쓸 수 있습니다. 원격 커넥터는 Claude 계정을 사용해 Anthropic의 클라우드에서 연결합니다.
+
+## 준비 사항
+
+- Free, Pro, Max, Team, Enterprise 요금제 중 하나를 쓰는 [Claude](https://claude.ai) 계정. 모든 요금제에서 사용자 지정 커넥터를 지원하며, Free는 하나만 추가할 수 있습니다.
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="커넥터 설정 열기">
+    **[Customize → Connectors](https://claude.ai/customize/connectors)**로 이동해 **+** → **Add custom connector**를 클릭합니다. Claude 화면에 따라 **Settings → Connectors**로 표시되기도 합니다.
+
+    Free, Pro, Max는 이 경로를 사용합니다. Team과 Enterprise는 소유자가 먼저 조직에 커넥터를 추가해야 합니다. 아래 안내를 참고하세요.
+  </Step>
+  <Step title="TryPost 커넥터 추가">
+    **이름**(예: `TryPost`)과 다음 MCP 서버 URL을 입력합니다.
+
+    ```
+    https://app.trypost.it/mcp/trypost
+    ```
+
+    **Advanced settings**의 OAuth Client ID와 Client Secret은 비워 둡니다. TryPost는 동적 클라이언트 등록을 지원하므로 Claude가 자동으로 등록합니다. **Add**를 클릭합니다.
+  </Step>
+  <Step title="TryPost 연결 승인">
+    브라우저에서 OAuth 로그인을 완료합니다. TryPost에 로그인하고 **워크스페이스:** 항목에서 연결할 워크스페이스를 고른 뒤 **승인**을 클릭합니다. Claude로 돌아오면 커넥터가 연결 상태로 표시됩니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="대화에서 커넥터 켜기">
+    새 대화를 시작하고 왼쪽 아래의 **+** → **Connectors**를 클릭해 해당 대화에서 **TryPost**를 켭니다. 다음과 같이 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+
+    Claude가 TryPost 도구를 호출해 게시물을 가져옵니다.
+  </Step>
+</Steps>
+
+<Note>
+  Claude는 Anthropic의 클라우드에서 원격 MCP 서버에 접속합니다. 호스팅 URL `https://app.trypost.it/mcp/trypost`는 외부 인터넷에서 접속할 수 있습니다. 직접 호스팅하는 인스턴스는 인터넷에 공개하거나 터널을 사용하세요.
+</Note>
+
+<Accordion title="Team 및 Enterprise 요금제">
+  조직에 사용자 지정 커넥터를 추가할 수 있는 사람은 Owner 또는 Primary Owner입니다.
+
+  1. **[Organization settings → Connectors](https://claude.ai/admin-settings/connectors)**를 엽니다.
+  2. **Add** → **Custom** → **Web**을 클릭합니다.
+  3. `https://app.trypost.it/mcp/trypost`를 붙여 넣습니다. 동적 클라이언트 등록(DCR)을 쓰려면 Client ID와 Secret을 비워 둡니다.
+  4. **Add**를 클릭합니다.
+
+  이후 각 구성원은 **[Customize → Connectors](https://claude.ai/customize/connectors)**를 열고 **Custom**으로 표시된 커넥터를 찾아 **Connect**를 클릭한 뒤 본인의 TryPost 계정에 연결을 승인합니다.
+</Accordion>
+
+## 프롬프트 예시
+
+```
+Show me all my connected social media accounts
+```
+
+```
+Create a new signature called "Content Marketing"
+```
+
+```
+What posts do I have scheduled for this week?
+```
+
+```
+Create a label called "Urgent" with a red color
+```
+
+## 관련 가이드
+
+데스크톱 앱이나 CLI를 사용한다면 [Claude Desktop](/ko/ai/claude-desktop)과 [Claude Code](/ko/ai/claude-code)를 참고하세요.

@@ -1,0 +1,225 @@
+---
+title: 설치
+description: 자체 서버에 TryPost를 설치하세요
+icon: "download"
+---
+
+# 설치
+
+물리 서버나 VM에 TryPost를 직접 설치하는 절차입니다. 컨테이너를 쓰려면 [프로덕션용 Docker](/ko/self-hosting/docker#production-self-hosting)를 참고하세요.
+
+## 요구 사항
+
+- PHP 8.4.1+ (8.4 또는 8.5. [요구 사항](/ko/self-hosting/requirements)의 확장 모듈 포함)
+- Node.js 22.12+
+- PostgreSQL 또는 MySQL. 두 데이터베이스를 모두 지원합니다. [데이터베이스 선택](/ko/self-hosting/configuration#database)을 참고하세요.
+- Redis
+- Composer 2.x
+
+## 설치 절차
+
+### 1. 저장소 복제
+
+```bash
+git clone https://github.com/trypostit/trypost.git
+cd trypost
+```
+
+### 2. PHP와 Node.js 의존성 설치
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+```
+
+`php artisan key:generate`가 `.env`에 `APP_KEY`를 씁니다. 키가 없으면 앱이 시작되지 않습니다.
+
+### 3. 환경 설정
+
+마이그레이션 **전에** `.env`를 수정하세요. 셀프 호스팅에 필요한 최소 설정입니다.
+
+```env
+APP_URL=https://your-domain.com
+APP_ENV=production
+APP_DEBUG=false
+
+SELF_HOSTED=true
+
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=trypost
+DB_USERNAME=postgres
+DB_PASSWORD=your_password
+
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+
+QUEUE_CONNECTION=redis
+CACHE_STORE=redis
+SESSION_DRIVER=database
+BROADCAST_CONNECTION=reverb
+
+REVERB_APP_SECRET=<random>
+REVERB_HOST=your-domain.com
+REVERB_PORT=443
+REVERB_SCHEME=https
+
+FILESYSTEM_DISK=public
+```
+
+프런트엔드를 빌드할 때 `VITE_REVERB_*`가 포함됩니다. `REVERB_*` 값을 바꾸면 `npm run build`를 다시 실행하세요.
+
+| 설정 | 용도 |
+|-------|-----|
+| `APP_KEY` | `key:generate`가 설정합니다. 세션, 쿠키, 암호화 대상 데이터를 암호화합니다. |
+| 데이터베이스 | 게시물, 사용자, Passport 클라이언트를 저장합니다. 위 예제는 PostgreSQL 설정입니다. MySQL을 쓰려면 `DB_CONNECTION=mysql`과 포트 `3306`을 설정하세요. [데이터베이스](/ko/self-hosting/configuration#database)를 참고하세요. |
+| Redis와 대기열·캐시 드라이버 | Horizon이 Redis 대기열에서 게시와 백그라운드 작업을 처리합니다. |
+| `BROADCAST_CONNECTION=reverb` | 대시보드를 실시간으로 갱신하고 편집기의 미디어 소스에서 가져온 파일을 표시합니다. |
+| `FILESYSTEM_DISK=public` | 미디어를 로컬 디스크에 저장합니다. 객체 스토리지는 `s3` 또는 `r2`를 쓰세요. |
+| `SELF_HOSTED=true` | Stripe 결제와 공개 가입 경로 `/register`를 끕니다. |
+
+초대와 비밀번호 재설정에 쓸 **메일**도 설정하세요. 소셜 OAuth나 AI 키는 필요에 따라 설정할 수 있습니다. [설정](/ko/self-hosting/configuration)을 참고하세요.
+
+<Tip>
+  `composer setup`을 실행하면 설치, `key:generate`, 마이그레이션, npm 빌드를 한 번에 진행합니다. 마이그레이션이 `.env`를 수정하기 **전에** 실행되므로 실제 서버에서는 위 절차대로 `.env`를 설정한 뒤 직접 마이그레이션하는 편이 안전합니다.
+</Tip>
+
+### 4. 데이터베이스를 만들고 마이그레이션 실행
+
+마이그레이션은 스키마만 만듭니다. 먼저 `DB_DATABASE`에 지정한 이름으로 데이터베이스를 만드세요.
+
+```bash
+# PostgreSQL
+createdb -U postgres trypost
+
+# MySQL — utf8mb4 so emoji in posts survive
+mysql -u root -p -e "CREATE DATABASE trypost CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+```bash
+php artisan migrate --force
+php artisan changelog:sync
+```
+
+<Note>
+  처음 설치할 때는 스키마만 만듭니다. 나중에 기존 인스턴스를 **업그레이드**하려면 먼저 데이터베이스를 백업하고 [업그레이드](/ko/self-hosting/upgrading)를 읽으세요. 일부 릴리스는 스키마와 데이터도 함께 바꿉니다.
+</Note>
+
+### 5. Passport 키와 로컬 스토리지 심볼릭 링크
+
+Passport는 API와 MCP 토큰에 **서명하고 검증할** 때 디스크에 저장한 RSA 키 쌍을 씁니다.
+
+```bash
+php artisan passport:keys
+```
+
+한 번만 실행하세요. 기존 API 토큰을 모두 무효로 만들려는 경우에만 키를 다시 생성하세요.
+
+`FILESYSTEM_DISK=public`을 계속 쓴다면 공개 미디어용 심볼릭 링크도 만드세요.
+
+```bash
+php artisan storage:link
+```
+
+객체 스토리지(`s3`, `r2`)는 버킷 URL에서 파일을 제공하므로 `storage:link`를 건너뛰세요.
+
+### 6. Passport 클라이언트와 관리자 계정 생성 {#6-seed-passport-client-and-admin-user}
+
+셀프 호스팅에서는 `/register` 경로를 닫습니다. 데이터베이스에 초기 데이터를 한 번 넣으세요.
+
+```bash
+php artisan db:seed --force
+php artisan db:seed --class=UserSeeder --force
+```
+
+| 시더 | 생성 항목 |
+|--------|-----------------|
+| `DatabaseSeeder` (`db:seed`) | API 토큰 발급에 필요한 **Passport Personal Access Client**와 요금제 레코드 |
+| `UserSeeder` | 관리자 계정 |
+
+<Tip>
+  Passport를 구성하는 두 항목은 개별적으로 설정합니다.
+
+  1. **키** (`passport:keys`) — 디스크에 저장하는 파일
+  2. **Personal Access Client** (`db:seed`) — `oauth_clients`의 레코드
+
+  **설정**에서 API 키를 발급하려면 두 항목이 **모두** 필요합니다. MCP OAuth는 같은 Passport 키를 사용합니다. API 키는 Bearer 헤더로 보냅니다.
+</Tip>
+
+아래 관리자 인증 정보로 처음 로그인한 뒤 **즉시 비밀번호를 바꾸세요**.
+
+| 필드 | 값 |
+|---|---|
+| 이메일 | `admin@trypost.it` |
+| 비밀번호 | `password` |
+
+추가 계정은 **설정** → **멤버**에서 워크스페이스에 초대해 만드세요.
+
+<Warning>
+  비어 있는 새 데이터베이스에만 `php artisan migrate:fresh --seed && php artisan db:seed --class=UserSeeder`를 실행하세요. `migrate:fresh`는 **모든 테이블을 삭제합니다**.
+</Warning>
+
+### 7. 프런트엔드 빌드
+
+```bash
+npm run build
+```
+
+### 8. 앱 실행
+
+**로컬 실행 및 기본 동작 확인**은 터미널 하나에서 진행하세요.
+
+```bash
+composer dev
+```
+
+이 명령은 `php artisan serve`, 대기열 리스너, 로그 출력, Vite를 시작합니다. `http://localhost:8000`을 열고 관리자 계정으로 로그인하세요.
+
+<Note>
+  `composer dev`의 리스너는 `default`, `analytics`, `rss-feeds`, `media-imports` 대기열만 처리합니다. 게시, 웹훅, 실시간 갱신은 별도 대기열에서 실행합니다. 게시를 테스트하려면 `php artisan horizon`도 함께 실행하세요.
+</Note>
+
+**프로덕션**에서는 `composer dev`를 쓰지 마세요. 아래 프로세스를 계속 실행해야 합니다.
+
+| 프로세스 | 명령 | 용도 |
+|---------|---------|---------|
+| 웹 (PHP-FPM + Nginx) | [프로덕션](/ko/self-hosting/production#nginx-configuration) 참고 | HTTP 요청 처리 |
+| **Horizon** | `php artisan horizon` | 게시, 이메일, 웹훅, 분석, 가져오기 대기열 처리 |
+| **Reverb** | `php artisan reverb:start` | WebSocket |
+| **스케줄러** | cron → `php artisan schedule:run` | 예약 시간이 된 게시물 처리, 토큰 갱신, 멈춘 게시물 복구, 분석, 보관 기한 적용 |
+
+Supervisor 전체 설정과 Nginx(Reverb용 `/app/`, `/apps/` 포함), SSL, 캐시 설정은 [프로덕션 설정](/ko/self-hosting/production)을 참고하세요.
+
+## 설치 점검표
+
+| 항목 | 확인할 내용 |
+|------|-----------|
+| `APP_KEY` | `key:generate` 실행 완료 |
+| 데이터베이스 연결 | `.env`의 `DB_*` 값이 올바름 |
+| Redis 대기열 | `QUEUE_CONNECTION=redis` 설정과 Redis 실행 |
+| 마이그레이션 | `php artisan migrate` 실행 완료 |
+| Passport 키 | `storage/oauth-private.key` 파일 확인 |
+| Passport 클라이언트 | `php artisan db:seed` 실행 완료 |
+| 관리자 계정 | `UserSeeder` 실행 후 로그인 가능 |
+| 로컬 미디어 | `FILESYSTEM_DISK=public`이라면 `storage:link` 실행 |
+| 프런트엔드 빌드 | `npm run build` 실행 완료 |
+| Horizon | 실행 중이며 게시물이 실제로 게시됨 |
+| Reverb와 스케줄러 | 실시간 화면 갱신과 cron 작업 실행 |
+| 메일 설정 | 초대와 비밀번호 재설정 메일 전송 |
+
+## 동작 확인
+
+1. `APP_URL`에서 관리자 계정으로 로그인하세요.
+2. 워크스페이스 **설정** → **API**에서 API 키를 만드세요. Passport 키나 클라이언트가 빠지면 500 오류가 납니다.
+3. **설정** → **MCP**에서 OAuth로 MCP 클라이언트를 연결하거나, 앞에서 만든 키로 REST API를 호출하세요.
+4. 미디어 파일을 업로드하세요. `public` 디스크에 `storage:link` 설정이 빠지면 404 오류가 납니다.
+5. 테스트 게시물을 예약하고 Horizon이 처리하는지 확인하세요.
+
+## 다음 단계
+
+- [설정](/ko/self-hosting/configuration) — 메일, 스토리지, 소셜 OAuth, AI
+- [프로덕션 설정](/ko/self-hosting/production) — Nginx, SSL, Horizon, Reverb, cron
+- [Docker](/ko/self-hosting/docker) — Compose로 같은 구성 실행

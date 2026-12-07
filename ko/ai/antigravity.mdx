@@ -1,0 +1,62 @@
+---
+title: "Antigravity"
+description: "TryPost를 Google Antigravity에 연결해 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/antigravity.svg"
+---
+
+[Antigravity](https://antigravity.google)는 Google의 AI 코딩 에이전트입니다. 클라이언트가 OAuth 인증을 완료할 수 있으면 TryPost MCP 서버에 연결할 수 있습니다.
+
+## 준비 사항
+
+- Antigravity 설치
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="MCP 설정 파일 열기">
+    Antigravity에서 **MCP Servers → Manage → View raw config**를 엽니다. OAuth 인증을 진행할 수 있도록 `Authorization` 헤더를 빼고 TryPost 서버를 추가합니다.
+
+    ```json
+    {
+      "mcpServers": {
+        "trypost": {
+          "serverUrl": "https://app.trypost.it/mcp/trypost"
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="브라우저에서 로그인">
+    필요한 경우 Antigravity를 다시 시작한 뒤 TryPost 도구를 호출합니다. 브라우저에서 **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭해 OAuth 인증을 완료합니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다. MCP 엔드포인트는 개인 액세스 토큰을 받지 않습니다.
+  </Step>
+  <Step title="연결 확인">
+    Antigravity에 다음과 같이 요청합니다.
+
+    ```
+    List all my TryPost social accounts
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Antigravity는 원격 MCP 연결에 `"serverUrl"`을 사용합니다. `"url"`은 지원하지 않습니다. Devin Desktop의 Cascade 에이전트도 같은 형식을 사용합니다.
+</Tip>
+
+<Note>
+  브라우저 콜백이 없어 Antigravity가 OAuth 인증을 완료하지 못하면 [REST API](/ko/api-reference/introduction)를 사용하세요. API 키는 워크스페이스 관리자만 **설정 → API**에서 발급할 수 있습니다.
+</Note>
+
+## 프롬프트 예시
+
+```
+Create a new post scheduled for Friday at 2pm London time
+```
+
+```
+Show me all labels in my workspace
+```
+
+```
+Create a signature called "Social Media" with #socialmedia #content #marketing
+```

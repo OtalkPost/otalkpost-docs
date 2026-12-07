@@ -1,0 +1,90 @@
+---
+title: Threads
+description: Threads 계정을 TryPost에 연결합니다
+icon: "threads"
+---
+
+# Threads
+
+TryPost에서 Threads에 게시물, 고스트 게시물, 투표를 올릴 수 있습니다.
+
+## 계정을 연결합니다
+
+1. 사이드바에서 **채널**을 열고 **채널 연결**을 클릭합니다. **새로 만들기** 메뉴에서 **새 채널 연결**을 선택해도 됩니다.
+2. **Threads**를 선택하고 **Threads 연결**을 클릭합니다.
+3. Threads에서 TryPost에 권한을 부여합니다.
+4. 확인 화면에서 계정을 확인하고 **연결 완료**를 클릭합니다.
+
+TryPost가 새 채널의 **게시** 페이지를 열고 주당 게시 횟수를 묻습니다. 전체 연결 과정은 [채널 연결](/ko/knowledge-base/channels/connecting)을 참고하세요.
+
+## 지원 콘텐츠 유형
+
+| 유형 | `content_type` | 설명 |
+|------|----------------|-------------|
+| **스레드** | `threads_post` | 이미지와 동영상을 합쳐 최대 10개까지 첨부할 수 있는 텍스트. 여러 개를 첨부하면 캐러셀로 표시 |
+| **고스트 게시물** | `threads_ghost_post` | 24시간 후 보관하는 텍스트 게시물. 미디어와 주제 태그 미지원 |
+| **투표** | `threads_poll` | 질문과 선택지 2~4개. 미디어 첨부 불가 |
+
+## 미디어 제한
+
+| `content_type` | 이미지 | 동영상 | 길이 | 형식 |
+|----------------|-------|-------|----------|--------|
+| `threads_post` | 8 MB | 1 GB | 5분 | JPEG/PNG. 가로 또는 세로 10:1까지. 동영상 MOV 또는 MP4 |
+| `threads_poll` | — | — | — | 미디어 첨부 불가 |
+
+**미디어 편집**에서 1:1, 4:5, 1.91:1 비율로 자를 수 있습니다. 공식 사양은 [개요](https://developers.facebook.com/docs/threads/overview/)와 [게시물](https://developers.facebook.com/docs/threads/posts/)을 참고하세요. 전체 제한은 [미디어](/ko/knowledge-base/media#threads)에서 확인할 수 있습니다.
+
+## 텍스트와 게시 옵션
+
+- 게시물당 **500자**까지 입력할 수 있습니다.
+- **주제**(`meta.topic_tag`)를 태그로 붙일 수 있습니다. 맨 앞의 `#`을 빼고 1~50자까지 씁니다. `.`과 `&`는 사용할 수 없습니다.
+- **링크 미리보기**는 첫 번째 링크에 붙으며 제거할 수 없습니다. 고스트 게시물과 투표에는 카드가 표시되지 않습니다.
+- **대체 텍스트**는 이미지나 동영상마다 최대 1,000자입니다.
+
+## 투표 {#polls}
+
+Threads 카드 위쪽의 **투표**를 선택합니다. 게시물 텍스트에 질문을 쓰고 그 아래 편집기에서 선택지를 추가합니다.
+
+- 게시물 텍스트에 최대 **500자**로 질문을 씁니다. 질문을 입력해야 예약할 수 있습니다.
+- **선택지**는 **2~4개**, 각각 최대 **25자**입니다. 🐧 같은 이모지는 두 자로 셉니다. 글자 수를 표시하며 25자에서 입력을 멈춥니다. **선택지 추가**를 눌러 세 번째와 네 번째 선택지를 추가합니다. 대소문자만 다른 중복 선택지는 넣을 수 없고 빈 선택지는 제외합니다.
+- 투표 기간은 Threads가 정합니다.
+- 임시 저장한 투표에도 이미지나 동영상을 첨부할 수 없습니다. 카드에 미디어가 있거나 업로드 중이면 **투표**를 비활성화합니다. 투표에서는 미디어 버튼을 비활성화합니다.
+- 일반 게시물과 같이 **주제**를 지정할 수 있습니다.
+
+**투표 삭제**를 클릭하면 **스레드**로 돌아갑니다. Threads 미리보기에서 선택지를 확인할 수 있습니다.
+
+Threads 카드가 투표일 때 다른 소셜 네트워크를 추가하면 공통 편집기로 돌아가고 카드는 **스레드**로 바뀝니다. Threads 카드를 개별 편집할 때 **투표**를 다시 선택합니다.
+
+### 투표 결과 {#poll-results}
+
+**게시** 페이지의 게시물 카드와 게시물 상세 화면에서 선택지별 득표수와 비율, 합계를 확인할 수 있습니다. TryPost가 투표를 한번 조회하면 Threads가 정한 종료 시각을 기준으로 합계 뒤에 "종료 …"이 표시됩니다. 기간이 지나면 "투표 종료", TryPost가 최종 득표수를 저장하면 "최종 결과"로 바뀝니다.
+
+TryPost는 게시 약 한 시간 뒤 처음으로 득표수와 다른 게시물 지표를 조회합니다. 이후 30일간 하루 한 번 조회하되 종료 후 최종 결과를 저장하면 조회를 마칩니다. 첫 조회 전에는 모든 선택지가 0표로 표시됩니다.
+
+## Insights {#인사이트}
+
+[Insights](/ko/knowledge-base/insights/overview)에서 Threads 게시물과 팔로워 통계를 확인할 수 있습니다. Threads에서 게시물을 삭제하면 TryPost가 다음에 지표를 읽을 때 [삭제됨](/ko/knowledge-base/publish/overview#posts-deleted-on-the-network)으로 표시합니다. Threads에서 직접 만든 투표는 선택지와 함께 **투표**로 가져옵니다.
+
+## OAuth 범위
+
+`threads_basic`, `threads_content_publish`, `threads_manage_insights`
+
+Insights에서 `threads_manage_insights`로 게시물과 계정 지표를 읽습니다.
+
+## 셀프 호스팅 설정
+
+<Accordion title="Threads API 자격 증명을 설정합니다">
+  1. [Meta for Developers](https://developers.facebook.com/)에서 앱을 만듭니다.
+  2. **Threads** 제품을 추가합니다.
+  3. 앱 권한에서 위 범위를 요청합니다.
+  4. 리디렉션 URL을 `{APP_URL}/accounts/threads/callback`으로 설정합니다.
+  5. `.env`에 다음 값을 추가합니다.
+
+  ```env
+  THREADS_CLIENT_ID=your_app_id
+  THREADS_CLIENT_SECRET=your_app_secret
+  THREADS_CLIENT_REDIRECT="${APP_URL}/accounts/threads/callback"
+  ```
+
+  `THREADS_ENABLED=false`로 Threads를 숨길 수 있습니다.
+</Accordion>

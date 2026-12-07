@@ -1,0 +1,79 @@
+---
+title: Pinterest
+description: Pinterest 계정을 TryPost에 연결합니다
+icon: "pinterest"
+---
+
+# Pinterest
+
+TryPost에서 Pinterest에 이미지 핀, 동영상 핀, 캐러셀을 만들 수 있습니다.
+
+## 계정을 연결합니다
+
+1. 사이드바에서 **채널**을 열고 **채널 연결**을 클릭합니다. **새로 만들기** 메뉴에서 **새 채널 연결**을 선택해도 됩니다.
+2. **Pinterest**를 선택하고 **Pinterest 연결**을 클릭합니다.
+3. Pinterest에서 TryPost에 권한을 부여합니다.
+4. 확인 화면에서 계정을 확인하고 **연결 완료**를 클릭합니다.
+
+TryPost가 새 채널의 **게시** 페이지를 열고 주당 게시 횟수를 묻습니다. 전체 연결 과정은 [채널 연결](/ko/knowledge-base/channels/connecting)을 참고하세요.
+
+## 보드를 선택합니다
+
+Pinterest 핀은 모두 **보드**에 속해야 합니다. Pinterest 채널에 게시할 때 편집기 설정의 **저장할 보드**에서 보드를 검색해 고릅니다. 새 보드를 만들려면 이름을 입력하고 **만들기**를 클릭합니다.
+
+보드를 골라야 게시하거나 예약할 수 있습니다. 보드를 지정하지 않으면 편집기에 "이 게시물을 게시할 Pinterest 보드를 선택하세요."가 표시됩니다. [REST API](/ko/api-reference/introduction)와 MCP에서는 *Select a Pinterest board to publish this post.* 오류를 반환합니다. API에서는 `meta.board_id`를 보냅니다. [Pinterest 보드 목록](/ko/api-reference/social-accounts/list-pinterest-boards)(`GET /social-accounts/{account}/boards`)에서 보드를 조회하거나 [Pinterest 보드 만들기](/ko/api-reference/social-accounts/create-pinterest-board)(`POST /social-accounts/{account}/boards`)로 생성할 수 있습니다.
+
+## 지원 콘텐츠 유형
+
+| 유형 | `content_type` | 화면 비율 | 설명 |
+|------|----------------|--------------|-------------|
+| **사진** | `pinterest_pin` | 2:3 | 이미지 핀. 이미지 1장 필수 |
+| **동영상** | `pinterest_video_pin` | 9:16 | 최대 15분짜리 동영상 핀. 동영상 1개 필수 |
+| **캐러셀** | `pinterest_carousel` | 2:3 | 이미지를 2~5장 첨부한 핀 |
+
+첨부한 미디어에 따라 유형이 정해집니다.
+
+## 미디어 제한
+
+| `content_type` | 이미지 | 동영상 | 길이 | 형식 |
+|----------------|-------|-------|----------|--------|
+| `pinterest_pin` | 10 MB | — | — | JPEG/PNG |
+| `pinterest_video_pin` | — | 1 GB | 15분 | MP4 또는 MOV |
+| `pinterest_carousel` | 10 MB | — | — | JPEG/PNG 2~5장 |
+
+공식 사양은 [보드와 핀 만들기](https://developers.pinterest.com/docs/work-with-organic-content-and-users/create-boards-and-pins/)와 [제품 사양](https://help.pinterest.com/en/business/article/pinterest-product-specs)을 참고하세요. 전체 제한은 [미디어](/ko/knowledge-base/media#pinterest)에서 확인할 수 있습니다.
+
+## 텍스트와 게시 옵션
+
+- 핀 설명은 게시물 텍스트를 사용하며 최대 **800자**까지 쓸 수 있습니다.
+- **제목**은 핀의 선택 항목입니다(`meta.title`, 최대 100자).
+- **도착 링크**는 핀이 연결할 주소입니다(`meta.link`, HTTP 또는 HTTPS, 최대 2,048자).
+- **동영상 표지**는 **미디어 편집** > **썸네일**에서 프레임을 고릅니다.
+- **대체 텍스트**는 이미지마다 최대 500자입니다.
+
+## Insights {#인사이트}
+
+[Insights](/ko/knowledge-base/insights/overview)에서 Pinterest 핀과 팔로워 통계를 확인할 수 있습니다. Pinterest에서 핀을 삭제하면 TryPost가 다음에 지표를 읽을 때 [삭제됨](/ko/knowledge-base/publish/overview#posts-deleted-on-the-network)으로 표시합니다.
+
+## OAuth 범위
+
+`boards:read`, `boards:write`, `pins:read`, `pins:write`, `user_accounts:read`
+
+Insights에서 Pinterest 지표를 읽으려면 `pins:read`와 `user_accounts:read`가 필요합니다. 보드를 고를 때는 `boards:read`, 만들 때는 `boards:write`를 씁니다.
+
+## 셀프 호스팅 설정
+
+<Accordion title="Pinterest API 자격 증명을 설정합니다">
+  1. [Pinterest Developers](https://developers.pinterest.com/)에서 앱을 만듭니다.
+  2. 앱 권한에 위 범위를 추가합니다.
+  3. 리디렉션 URL을 `{APP_URL}/accounts/pinterest/callback`으로 설정합니다.
+  4. `.env`에 다음 값을 추가합니다.
+
+  ```env
+  PINTEREST_CLIENT_ID=your_app_id
+  PINTEREST_CLIENT_SECRET=your_app_secret
+  PINTEREST_CLIENT_REDIRECT="${APP_URL}/accounts/pinterest/callback"
+  ```
+
+  `PINTEREST_ENABLED=false`로 Pinterest를 숨길 수 있습니다.
+</Accordion>

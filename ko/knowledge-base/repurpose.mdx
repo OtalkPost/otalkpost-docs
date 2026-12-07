@@ -1,0 +1,120 @@
+---
+title: "Repurpose"
+description: "Instagram이나 Facebook 계정의 새 동영상을 감지해 다른 네트워크에 다시 게시합니다."
+icon: "arrows-rotate"
+---
+
+다시 게시 기능은 Instagram이나 Facebook 계정 하나에서 TryPost **외부**에서 올린 새 동영상을 확인하고, 선택한 다른 채널에 다시 게시합니다. Instagram에 릴스를 올리면 직접 옮기지 않아도 TikTok, YouTube Shorts 등으로 같은 동영상이 올라갑니다.
+
+사이드바에서 **Repurpose**를 여세요. 계정 소유자, 관리자, **게시** 권한이 **바로 게시**인 멤버에게 표시됩니다. [멤버와 권한](/ko/knowledge-base/settings/members-and-permissions)을 참고하세요.
+
+## 다시 게시 설정 만들기
+
+<Steps>
+  <Step title="새 설정 열기">
+    **Repurpose**에서 **새 Repurpose**를 클릭하세요.
+  </Step>
+  <Step title="원본 계정 선택">
+    TryPost가 확인할 Instagram 또는 Facebook 계정을 선택한 뒤 **만들기**를 클릭하세요. 두 네트워크에서만 동영상을 다운로드할 수 있어 이 계정들만 원본으로 선택할 수 있습니다.
+  </Step>
+  <Step title="게시 방식 설정">
+    **설정** 탭에서 확인할 게시물 유형, 게시 방식, 대상 채널을 선택하세요. 변경 사항은 즉시 저장됩니다(**저장됨**).
+  </Step>
+  <Step title="활성화">
+    페이지 상단에서 **활성화**를 클릭하세요. 활성화한 뒤 올라온 게시물만 다시 게시합니다.
+  </Step>
+</Steps>
+
+새 설정은 **초안**으로 시작합니다. 활성화한 뒤에 다시 게시를 시작합니다.
+
+## 소스
+
+**감시할 형식**에서 감지할 게시물 유형을 **릴스**, **동영상**, **스토리** 중 선택하세요.
+
+계정과 유형의 조합마다 다시 게시 설정 하나를 쓸 수 있습니다. 같은 조합으로 새 설정을 만들면 기존 설정이 열립니다. 기존 설정을 이미 쓰는 조합으로 바꾸면 **이 계정은 이미 다른 Repurpose에 쓰이고 있습니다. 그것을 수정하세요.** 오류가 표시됩니다.
+
+## 대상
+
+동영상을 보낼 계정과 각 계정에 게시할 형식을 선택하세요.
+
+- 연결된 다른 채널을 대상으로 선택할 수 있습니다. Google Business는 게시물에 동영상을 첨부할 수 없어 대상에서 제외됩니다.
+- 대상마다 동영상을 지원하는 게시물 유형을 고르고, 게시물 편집기와 동일한 네트워크별 옵션을 설정하세요. 원본이 스토리여도 TikTok 동영상이나 YouTube Shorts로 게시할 수 있습니다.
+- 활성화하거나 재개하려면 네트워크에서 요구하는 설정을 먼저 입력하세요. TikTok 공개 범위, Pinterest 보드, Discord 채널 등이 해당합니다.
+- 원본 계정은 대상 계정으로 선택할 수 없습니다.
+
+원본의 캡션을 그대로 사용합니다. 네트워크의 글자 수 한도를 넘기면 AI로 줄입니다. AI를 쓸 수 없으면 단어 단위로 잘라냅니다. 대상이 Instagram이면 앞에서부터 해시태그를 5개까지 남깁니다.
+
+## 게시 방식
+
+| 옵션 | 새 동영상을 찾으면 |
+| --- | --- |
+| **자동으로 게시** | 찾은 즉시 게시물을 예약합니다. |
+| **초안으로 만들기** | 검토하고 게시할 수 있도록 임시 저장합니다. |
+
+다시 게시 기능으로 만든 게시물도 [게시](/ko/knowledge-base/publish/overview) 화면에서 확인할 수 있습니다.
+
+<Note>
+  설정을 만든 멤버의 권한이 나중에 **승인 필요**로 바뀌면 이 설정에서 생성한 게시물은 [승인](/ko/knowledge-base/publish/approvals)으로 이동합니다. 승인을 받으면 게시를 예약할 수 있습니다.
+</Note>
+
+## 상태
+
+| 상태 | 뜻 |
+| --- | --- |
+| **초안** | 설정을 만들었습니다. 원본 계정 확인은 시작하지 않았습니다. |
+| **활성** | TryPost가 원본 계정을 주기적으로 확인해 새 게시물을 다시 게시합니다. |
+| **일시중지** | 확인을 일시 중지했습니다. **재개**를 선택하면 중지한 시점부터 확인해 그동안 올라온 게시물도 처리합니다. |
+| **비활성** | 기능을 껐습니다. **활성화**로 다시 켜면 그 시점부터 확인합니다. 꺼져 있던 동안 올라온 게시물은 다시 게시하지 않습니다. |
+
+설정 페이지 상단에 **활성화**, **일시중지**, **재개**, **비활성화** 버튼이 있습니다. 다시 게시 목록에는 설정별로 **복제됨** 건수와 **마지막 확인** 시각이 표시됩니다.
+
+TryPost Cloud는 활성 상태인 설정의 원본을 약 15분마다 확인합니다. 네트워크에서 요청을 제한하면 다음 확인까지 더 오래 기다립니다.
+
+<Note>
+  TryPost를 직접 호스팅하나요? 확인 간격과 재시도 대기 시간은 `REPURPOSE_POLL_INTERVAL_MINUTES`와 `REPURPOSE_BACKOFF_MINUTES`로 지정합니다. 스케줄러를 실행해야 합니다. [설정](/ko/self-hosting/configuration)을 참고하세요.
+</Note>
+
+## 계정에 문제가 생기면 어떻게 되나요?
+
+- **원본을 다시 연결해야 할 때**는 자동으로 중지하며 **복제가 중단되었습니다. 모니터링 중인 계정을 다시 연결해야 합니다.** 안내가 표시됩니다. 계정을 [다시 연결](/ko/knowledge-base/channels/connecting#reconnect-a-channel)하면 자동으로 재개합니다.
+- **사용 가능한 대상이 없을 때**는 **복제가 중단되었습니다. 사용 가능한 대상이 없습니다. 대상을 추가한 뒤 재개하세요.** 안내를 표시하고 중지합니다.
+- **대상을 다시 연결해야 할 때**는 확인을 계속합니다. 해당 채널의 게시물도 계속 생성하며, 게시에 실패했다는 상태가 표시됩니다. 연결한 뒤 다시 시도할 수 있습니다.
+- **원본 연결을 해제했을 때**는 새 계정을 고를 때까지 원본이 비어 있습니다. 채널 연결을 해제하면 일시 중지된 다시 게시 설정의 수가 표시됩니다. [채널 연결 해제](/ko/knowledge-base/channels/disconnecting)를 참고하세요.
+
+그 외에는 문제를 해결한 뒤 **문제가 해결되었습니다. 이 자동화를 재개하면 복제가 다시 시작됩니다.** 배너가 표시됩니다. 자동으로 중지한 설정을 수동으로 재개하면 그 시점부터 새 동영상을 확인합니다. 중지된 동안 올라온 동영상은 처리하지 않습니다. 다시 게시가 중지되어도 이메일을 보내지 않습니다.
+
+## 활동
+
+**활동** 탭에 TryPost가 감지한 모든 원본 게시물과 각각의 상태, 생성한 게시물이 표시됩니다. TryPost 외부에서 해당 계정에 올린 게시물을 여기서 확인할 수 있습니다.
+
+| 상태 | 뜻 |
+| --- | --- |
+| **대기 중** | 다운로드를 기다립니다. |
+| **처리 중** | 동영상을 다운로드하거나 게시물을 만듭니다. |
+| **복제됨** | 게시물을 생성하고 예약했습니다. |
+| **초안** | 임시 저장 게시물을 만들었습니다. |
+| **건너뜀** | 다시 게시 대상에서 제외했습니다. |
+| **실패** | 처리 중 오류가 발생했습니다. |
+
+건너뛰었거나 실패한 항목은 이유를 표시합니다.
+
+- 이미 TryPost에서 게시한 동영상입니다. 다시 가져오지 않습니다.
+- 네트워크에서 다운로드할 수 있는 파일을 제공하지 않았습니다. 대개 저작권이 있는 오디오가 원인입니다.
+- 동영상을 다운로드할 수 없었습니다.
+- 게시물을 만들 수 없었습니다.
+- 게시할 수 있는 대상이 없었습니다.
+
+## 다시 게시 설정 삭제
+
+설정 페이지 상단에서 **추가 작업** → **Repurpose 삭제**를 선택하세요. 확인을 즉시 중지합니다. 이미 만든 게시물은 캘린더에 남습니다.
+
+## API와 MCP
+
+| 작업 | REST API | MCP 도구 |
+| --- | --- | --- |
+| 목록, 상세 조회 | [다시 게시 설정 목록](/ko/api-reference/repurposes/list-repurposes), [다시 게시 설정 조회](/ko/api-reference/repurposes/get-repurpose) | `list-repurposes-tool`, `get-repurpose-tool` |
+| 생성, 수정 | [다시 게시 설정 만들기](/ko/api-reference/repurposes/create-repurpose), [다시 게시 설정 수정](/ko/api-reference/repurposes/update-repurpose) | `create-repurpose-tool`, `update-repurpose-tool` |
+| 활성화, 일시 중지, 재개, 비활성화 | [활성화](/ko/api-reference/repurposes/activate-repurpose), [일시 중지](/ko/api-reference/repurposes/pause-repurpose), [재개](/ko/api-reference/repurposes/resume-repurpose), [비활성화](/ko/api-reference/repurposes/disable-repurpose) | `activate-repurpose-tool`, `pause-repurpose-tool`, `resume-repurpose-tool`, `disable-repurpose-tool` |
+| 활동 | [다시 게시 항목 목록](/ko/api-reference/repurposes/list-repurpose-items) | `list-repurpose-items-tool` |
+| 형식 | [다시 게시 원본 형식 목록](/ko/api-reference/repurposes/list-repurpose-source-formats) | `list-repurpose-source-formats-tool` |
+| 삭제 | [다시 게시 설정 삭제](/ko/api-reference/repurposes/delete-repurpose) | `delete-repurpose-tool` |

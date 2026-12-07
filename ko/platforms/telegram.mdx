@@ -1,0 +1,75 @@
+---
+title: Telegram
+description: Telegram 채널이나 그룹을 TryPost에 연결합니다
+icon: "telegram"
+---
+
+# Telegram
+
+TryPost는 관리자로 추가한 공용 TryPost 봇으로 Telegram **채널과 그룹**에 게시합니다.
+
+## 채널을 연결합니다
+
+1. 사이드바에서 **채널**을 열고 **채널 연결**을 클릭합니다. **새로 만들기** 메뉴에서 **새 채널 연결**을 선택해도 됩니다.
+2. **Telegram**을 선택하고 **Telegram 연결**을 클릭합니다.
+3. **Telegram 연결** 대화 상자에서 안내하는 봇을 채널이나 그룹의 **관리자**로 추가합니다. **Telegram에서 열기**를 클릭하면 Telegram에서 봇을 열 수 있습니다.
+4. **명령어 복사**를 클릭해 `/connect <code>` 명령을 복사한 뒤 대상 채널이나 그룹에 보냅니다.
+5. 대화 상자에 *채널 연결을 기다리는 중…*가 표시됩니다. Telegram이 명령을 전달하면 다음 단계로 넘어갑니다.
+
+명령은 **15분** 뒤 만료됩니다. 새 명령이 필요하면 **새 명령어 생성**을 클릭합니다. Telegram은 별도 확인 화면 없이 연결을 마칩니다. 연결하면 사이드바에 채널이 나타나고 대화 상자에서 주당 게시 횟수를 묻습니다.
+
+<Note>
+  봇에 채널 **관리자** 권한을 부여해야 합니다. Telegram은 관리자 봇에만 채널 게시물과 `/connect` 명령을 전달합니다. 봇이 게시할 때도 관리자 권한이 필요합니다.
+</Note>
+
+Telegram의 채널이나 그룹은 TryPost에서 각각 채널 하나로 표시됩니다. 워크스페이스 하나에 원하는 만큼 연결할 수 있습니다. [채널 연결](/ko/knowledge-base/channels/connecting)을 참고하세요.
+
+## 채널을 다시 연결합니다
+
+연결이 끊긴 채널에서 **재연결**을 누르면 새 `/connect` 코드가 나옵니다. **카드에 표시된 채널**에서 그 명령을 보내세요. 재연결 코드는 해당 카드에 연결한 채팅에서만 쓸 수 있습니다.
+
+다른 채널에 명령을 보내면 *다시 연결하려는 채널에 명령을 게시하세요.* 오류가 표시됩니다. 이때 코드는 그대로 유효하므로 원래 채널에 같은 명령을 보낼 수 있습니다.
+
+## 지원 콘텐츠 유형
+
+| 유형 | `content_type` | 설명 |
+|------|----------------|-------------|
+| **게시물** | `telegram_post` | 텍스트에 이미지와 동영상을 합쳐 최대 10개 첨부. 여러 파일은 앨범으로 전송. GIF 지원 |
+
+## 미디어 제한
+
+| `content_type` | 이미지 | 동영상 | 형식 |
+|----------------|-------|-------|--------|
+| `telegram_post` | 5 MB | 20 MB | JPEG/PNG/GIF/WebP. 동영상 MPEG4(MP4 또는 MOV) |
+
+TryPost는 파일을 멀티파트로 올리지 않으므로 Telegram의 **URL** 제한이 적용됩니다. 공식 사양은 [파일 전송](https://core.telegram.org/bots/api#sending-files), 전체 제한은 [미디어](/ko/knowledge-base/media#telegram)를 참고하세요.
+
+## 텍스트
+
+텍스트는 최대 **4,096자**까지 입력할 수 있습니다. 미디어 캡션은 **1,024자**까지 받으므로 더 긴 텍스트는 미디어를 보낸 다음 별도 메시지로 전송합니다. 굵게, 기울임, 링크, `code` 서식과 일반 `@username` 멘션을 유지합니다. Telegram은 공개 사용자 이름을 자동으로 링크합니다.
+
+## Insights {#인사이트}
+
+Telegram Bot API는 게시물 조회 수를 제공하지 않습니다. TryPost [Insights](/ko/knowledge-base/insights/overview)에서도 Telegram 지표를 표시하지 않습니다.
+
+## 셀프 호스팅 설정
+
+<Accordion title="Telegram 봇을 설정합니다">
+  Telegram은 공용 봇 하나를 사용합니다. [@BotFather](https://t.me/BotFather)에서 봇을 만들고 다음 값을 설정합니다.
+
+  ```env
+  TELEGRAM_BOT_TOKEN=123456:ABC...
+  TELEGRAM_BOT_USERNAME=YourBot
+  TELEGRAM_WEBHOOK_SECRET=a-long-random-string
+  ```
+
+  Telegram이 `/connect` 명령을 전달할 수 있도록 웹훅을 등록합니다.
+
+  ```bash
+  php artisan telegram:set-webhook
+  ```
+
+  웹훅 URL은 `{WEBHOOK_URL or APP_URL}/telegram/webhook`입니다. 기본 URL은 Telegram에서 접근할 수 있는 **공개 HTTPS** 주소여야 합니다. `APP_URL`이 비공개이거나 개발용 터널을 쓰면 `WEBHOOK_URL`을 설정합니다. 자세한 내용은 [설정](/ko/self-hosting/configuration#basic-configuration)을 참고하세요. URL을 바꿀 때마다 `telegram:set-webhook`을 다시 실행합니다.
+
+  **Telegram에서 열기** 링크는 `TELEGRAM_DEEP_LINK`를 사용합니다. 기본값은 `https://t.me`입니다. `TELEGRAM_ENABLED=false`로 Telegram을 숨길 수 있습니다.
+</Accordion>

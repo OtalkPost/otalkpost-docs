@@ -1,0 +1,48 @@
+---
+title: "Muse"
+sidebarTitle: "Muse AI Agent"
+description: "TryPost를 Meta의 개인 에이전트 Muse AI Agent와 터미널의 Muse Code에 연결하세요."
+icon: "/images/ai/muse.svg"
+---
+
+[Muse AI Agent](https://muse.ai)는 Muse 앱에 캐릭터로 등장하는 Meta의 개인 에이전트입니다. [Muse Code](https://dev.meta.ai/docs/muse-code)는 같은 모델 계열을 쓰는 터미널용 제품입니다.
+
+**[Muse Code](/ko/ai/muse-code)**에서 MCP 연결을 확인했습니다. TryPost URL을 알려 주면 Muse가 서버 이름을 `trypost`로 저장합니다. 그런 다음 `muse mcp login trypost`를 실행합니다.
+
+```
+https://app.trypost.it/mcp/trypost
+```
+
+## Muse AI Agent
+
+Muse AI Agent는 [muse.ai](https://muse.ai), iOS, Android에서 쓸 수 있는 개인 에이전트입니다. 소비자용 앱은 미국에서 만 18세 이상을 대상으로 출시했습니다. Gmail을 연결할 때처럼 에이전트에 TryPost 연결을 요청하세요.
+
+```
+Connect TryPost using https://app.trypost.it/mcp/trypost
+```
+
+Meta의 **Connectors** 목록(**Settings → Connectors**)에는 Gmail, Google Calendar / Workspace, Ticketmaster, OpenTable, Spotify, Apple Health, Peloton, Plaid, Function Health가 있습니다. Facebook, Instagram, Threads는 Accounts Center로 연결합니다. 이 목록은 MCP 디렉터리가 아닙니다. 에이전트에서 원격 MCP URL을 직접 추가할 수 없으면 [Muse Code](/ko/ai/muse-code)에서 연결하세요.
+
+## Muse Code(연결 확인)
+
+Muse를 설치하고 URL을 추가하도록 요청한 뒤 연결을 승인합니다.
+
+```bash
+curl -fsSL https://dev.meta.ai/install.sh | bash
+muse
+```
+
+```
+Add the TryPost MCP server at https://app.trypost.it/mcp/trypost
+```
+
+```bash
+muse mcp login trypost
+```
+
+브라우저에서 TryPost 로그인을 완료합니다. **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭합니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다. 전체 절차와 `~/.config/muse/settings.json`을 직접 편집하는 방법, 프롬프트 예시는 [Muse Code](/ko/ai/muse-code)를 참고하세요.
+
+## 관련 가이드
+
+- [Muse Code](/ko/ai/muse-code) — 터미널에서 MCP 연결(동작 확인)
+- [소개](/ko/ai/introduction) — 프로토콜, 도구, 문제 해결

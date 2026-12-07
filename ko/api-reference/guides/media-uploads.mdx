@@ -1,0 +1,208 @@
+---
+title: "미디어 업로드"
+description: "API로 게시물에 이미지, 동영상, PDF를 첨부합니다. 파일을 업로드하거나 URL에서 가져오거나 다른 게시물의 미디어를 재사용하세요."
+icon: "image"
+---
+
+게시물의 미디어에는 **이미지**, **동영상**, **문서**(PDF)를 넣을 수 있습니다. 파일이 있는 위치에 따라 다음 방법 중 하나를 고릅니다.
+
+| 파일 위치 | 첨부 방법 |
+|---|---|
+| 공개 URL | 게시물을 만들거나 수정할 때 `media[].url`을 보내거나 [URL에서 미디어 첨부](/ko/api-reference/media-and-uploads/attach-media-from-url) |
+| 내 컴퓨터나 서버에 있는 파일, 게시물 생성 전 | [업로드 생성](/ko/api-reference/media-and-uploads/create-upload) 후 `media[].upload_token` |
+| 내 컴퓨터나 서버에 있는 파일, 게시물 생성 후 | [미디어 업로드](/ko/api-reference/media-and-uploads/upload-media) 또는 [업로드 생성](/ko/api-reference/media-and-uploads/create-upload) 후 [업로드에서 미디어 첨부](/ko/api-reference/media-and-uploads/attach-media-from-upload) |
+| 워크스페이스의 다른 게시물에 이미 첨부 | `media[].id` |
+
+## 지원 파일
+
+| 유형 | 형식 | 용량 제한 |
+|---|---|---|
+| 이미지 | JPEG, PNG, GIF, WebP | 10 MB, 최대 약 6,700만 픽셀(8192 × 8192 픽셀에 해당) |
+| 동영상 | MP4, MOV | 1 GB |
+| 문서 | PDF | 100 MB |
+
+서버에서 변환할 수 있으면 HEIC와 HEIF 사진도 받으며 JPEG로 저장합니다.
+
+표의 한도는 모든 업로드에 적용합니다. 각 소셜 네트워크는 개수, 크기, 길이, 비율을 별도로 제한합니다. 이 제한은 대체로 더 낮으며 예약하거나 게시할 때 확인합니다. [콘텐츠 유형 목록](/ko/api-reference/platform/list-content-types)은 콘텐츠 유형별로 `max_media_count`, `max_image_bytes`, `max_video_bytes`, `max_video_duration_sec` 등을 반환합니다. [Instagram](/ko/platforms/instagram), [TikTok](/ko/platforms/tiktok), [LinkedIn](/ko/platforms/linkedin) 등 각 플랫폼 문서에서도 제한을 확인할 수 있습니다. 채널에서 받지 않는 파일 유형은 `422`를 반환합니다. 투표(`x_poll`, `mastodon_poll`, `threads_poll`)는 미디어를 첨부하면 임시 저장을 포함한 모든 저장에서 `422`와 "This post type can't include media. Change the post type to add media."를 반환합니다.
+
+## 게시물 생성·수정과 함께 첨부합니다
+
+[게시물 만들기](/ko/api-reference/posts/create-post), [게시물 일괄 만들기](/ko/api-reference/posts/create-posts-in-batch), [게시물 수정](/ko/api-reference/posts/update-post)에 `media` 목록을 보낼 수 있습니다. 각 항목에 다음 파일 출처 중 **하나만** 지정합니다.
+
+| 키 | 출처 |
+|---|---|
+| `url` | 파일에 직접 접근하는 공개 `http` 또는 `https` URL. TryPost가 한 번 다운로드 |
+| `upload_token` | [업로드 생성](/ko/api-reference/media-and-uploads/create-upload) 또는 서명된 업로드 URL에서 받은 토큰 |
+| `id` | 같은 워크스페이스에 이미 있는 미디어 항목. 예를 들어 다른 게시물의 `media[].id`. TryPost가 파일을 복사 |
+
+```bash
+curl -X POST https://app.trypost.it/api/posts \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "content": "Behind the scenes of our autumn shoot.",
+    "media": [
+      { "url": "https://example.com/shoot-1.jpg", "alt": "Model on a rooftop at sunset" },
+      { "upload_token": "4f6c2b1e-8d3a-4e5f-9a7b-1c2d3e4f5a6b" },
+      { "id": "9d3c1f30-8a9b-4c0d-9e1f-2a3b4c5d6e7f" }
+    ],
+    "social_account_id": "7a2e9c14-5b8d-4f3a-b6e1-0c9d8a7f6e52",
+    "content_type": "instagram_feed"
+  }'
+```
+
+목록의 순서대로 미디어를 게시물에 표시합니다. [게시물 수정](/ko/api-reference/posts/update-post)에 `media`를 보내면 기존 미디어를 대체합니다. 현재 미디어를 유지하려면 이 필드를 생략하세요.
+
+## 파일을 업로드합니다
+
+[업로드 생성](/ko/api-reference/media-and-uploads/create-upload)에 게시물 없이 `multipart/form-data`로 파일 하나를 올리면 `upload_token`이 돌아옵니다.
+
+```bash
+curl -X POST https://app.trypost.it/api/uploads \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -F media=@launch-video.mp4
+```
+
+```json
+{
+  "upload_token": "4f6c2b1e-8d3a-4e5f-9a7b-1c2d3e4f5a6b",
+  "type": "video",
+  "mime_type": "video/mp4",
+  "size": 48213377,
+  "original_filename": "launch-video.mp4",
+  "url": "https://media.trypost.it/medias/9d3c1f31-2b3c-4d5e-8f9a-0b1c2d3e4f5a.mp4",
+  "expires_at": "2026-10-09T14:00:00+00:00"
+}
+```
+
+게시물을 만들거나 수정할 때 토큰을 미디어 항목(`{ "upload_token": "..." }`)으로 쓰세요. 기존 게시물에는 [업로드에서 미디어 첨부](/ko/api-reference/media-and-uploads/attach-media-from-upload)로 첨부할 수 있습니다.
+
+```bash
+curl -X POST https://app.trypost.it/api/posts/9d3c1f2a-6b4e-4c8a-9f1e-2a7b5c8d0e41/media/from-upload \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{ "upload_token": "4f6c2b1e-8d3a-4e5f-9a7b-1c2d3e4f5a6b" }'
+```
+
+- 토큰은 **한 번만** 쓸 수 있습니다. 처음 첨부한 게시물이 토큰을 소비합니다. 같은 파일을 다른 게시물에 넣으려면 처음 게시물의 `media[].id`를 보내세요.
+- 업로드 24시간 후인 `expires_at` 전에 토큰을 쓰세요. 만료 시 사용하지 않은 업로드를 삭제합니다. 이미 썼거나 만료된 토큰은 `422`와 `This upload expired. Add the file again.`을 반환합니다.
+
+이미 만든 게시물에는 [미디어 업로드](/ko/api-reference/media-and-uploads/upload-media)로 한 번에 업로드와 첨부를 할 수 있습니다.
+
+```bash
+curl -X POST https://app.trypost.it/api/posts/9d3c1f2a-6b4e-4c8a-9f1e-2a7b5c8d0e41/media \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -F media=@launch.jpg
+```
+
+두 첨부 방식 모두 파일을 게시물의 미디어 목록 끝에 추가하고 게시물을 반환합니다.
+
+## URL에서 가져옵니다
+
+[URL에서 미디어 첨부](/ko/api-reference/media-and-uploads/attach-media-from-url)는 파일을 **1~10개** 내려받아 게시물에 추가합니다.
+
+```bash
+curl -X POST https://app.trypost.it/api/posts/9d3c1f2a-6b4e-4c8a-9f1e-2a7b5c8d0e41/media/from-url \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "urls": [
+      { "url": "https://example.com/launch.jpg", "alt": "Product launch banner" },
+      { "url": "https://example.com/teaser.mp4" }
+    ]
+  }'
+```
+
+URL은 파일 자체를 제공해야 합니다. 리디렉션을 따라가지 않으며 웹 페이지와 사설 네트워크 호스트는 거부합니다. 파일마다 **20초** 안에 다운로드해야 합니다. 게시물 채널에서 받는 유형만 보관합니다. 일부 URL에서 실패해도 호출 자체는 성공하므로 결과를 확인하세요.
+
+```json
+{
+  "post": { "id": "9d3c1f2a-6b4e-4c8a-9f1e-2a7b5c8d0e41", "...": "..." },
+  "attached_count": 1,
+  "failed_urls": ["https://example.com/teaser.mp4"],
+  "failures": [
+    {
+      "url": "https://example.com/teaser.mp4",
+      "reason": "too_large",
+      "message": "..."
+    }
+  ]
+}
+```
+
+`reason`은 `unreachable`, `type_not_allowed`, `too_large`, `host_not_allowed` 중 하나입니다.
+
+게시물을 만들거나 수정할 때 `media[].url`을 보내도 리디렉션을 따라가지 않고 사설 네트워크 호스트를 거부합니다. 이때 URL 하나라도 실패하면 요청 전체가 `422`로 실패합니다.
+
+## 다른 게시물의 미디어를 재사용합니다
+
+API에서 파일을 재사용하려면 [게시물 조회](/ko/api-reference/posts/get-post)나 [게시물 목록](/ko/api-reference/posts/list-posts)에서 다른 게시물의 `media` 항목의 `id`를 찾아 `{ "id": "..." }`로 보냅니다. TryPost가 파일을 복사하므로 어느 한 게시물을 삭제해도 다른 게시물의 미디어는 남습니다.
+
+## 서명된 업로드 URL
+
+[MCP 서버](/ko/ai/introduction)에 연결한 AI 어시스턴트는 MCP로 파일 바이트를 보낼 수 없습니다. `request-media-upload-tool`에서 일회용 서명 URL을 받습니다. 파일은 [서명된 URL에 업로드](/ko/api-reference/media-and-uploads/upload-to-signed-url)로 보냅니다. 서명으로 요청을 승인하므로 API 키가 필요 없습니다.
+
+```bash
+curl -X POST "<upload_url>" \
+  -H "Accept: application/json" \
+  -F media=@launch.jpg
+```
+
+- URL은 만료되기 전까지 한 번만 쓸 수 있습니다. 기본 만료 시간은 15분입니다. 같은 URL에 두 번째로 업로드하면 `409`가 돌아옵니다.
+- 응답의 `upload_token`을 [업로드 생성](/ko/api-reference/media-and-uploads/create-upload)에서 받은 토큰과 같은 방식으로 씁니다.
+
+API 키가 있는 스크립트에서는 [업로드 생성](/ko/api-reference/media-and-uploads/create-upload)을 쓰세요.
+
+## 대체 텍스트와 미디어 설정
+
+미디어 항목마다 다음 선택 설정을 지정할 수 있습니다.
+
+| 키 | 용도 |
+|---|---|
+| `alt` | 대체 텍스트를 최대 2,000자까지 지정하는 단축 필드. 이미지와 `supports_video_alt_text` 콘텐츠 유형의 동영상(Bluesky, Mastodon, Threads, Discord)에 적용. PDF에서는 무시 |
+| `meta.alt_text` | 대체 텍스트, 최대 2,000자. `alt`와 함께 보내면 이 값을 사용. 소셜 네트워크별 한도에 맞게 자름 |
+| `meta.user_tags` | Instagram 이미지에 최대 20명을 태그. 항목은 `{ "username", "x", "y" }`이며 `x`, `y`는 0~1 |
+| `meta.cover_offset_ms` | 표지로 쓸 동영상 프레임의 위치를 시작점에서 밀리초로 지정. `supports_video_cover` 콘텐츠 유형에만 적용. `youtube_short`는 항상 `cover` 이미지를 사용하므로 무시 |
+| `meta.cover` | 동영상 프레임 대신 표지로 쓸 이미지. [게시물 만들기](/ko/api-reference/posts/create-post), [게시물 일괄 만들기](/ko/api-reference/posts/create-posts-in-batch), [게시물 수정](/ko/api-reference/posts/update-post)의 `media[]`에서만 지정. 첨부 엔드포인트는 이 값을 버림. `supports_custom_video_cover` 유형(`instagram_reel`, `youtube_short`)에만 적용. 미디어 항목과 같이 `upload_token`, `url`, `id` 중 하나를 지정. JPEG, PNG, WebP 이미지를 받을 수 있고 게시 플랫폼에서 중앙을 9:16으로 자름. 응답에서는 미디어 항목으로 반환 |
+| `meta.cover_source` | 표지 출처인 `frame` 또는 `image`. `cover`만 보내면 `image`를 적용. `frame`이면 `cover_offset_ms`가 표지 위치. 프레임 위치를 받지 않는 `youtube_short`에서는 `cover`에 프레임 스크린샷을 넣음. `cover` 없이 보내면 버림 |
+
+```json
+{
+  "media": [
+    {
+      "url": "https://example.com/team.jpg",
+      "meta": {
+        "alt_text": "Our team at the autumn offsite",
+        "user_tags": [{ "username": "trypostit", "x": 0.42, "y": 0.6 }]
+      }
+    }
+  ]
+}
+```
+
+다음 예제는 릴스나 Shorts에 맞춤 표지를 지정합니다.
+
+```json
+{
+  "media": [
+    {
+      "upload_token": "4f6c2b1e-8d3a-4e5f-9a7b-1c2d3e4f5a6b",
+      "meta": {
+        "cover": { "url": "https://example.com/reel-cover.jpg" },
+        "cover_source": "image"
+      }
+    }
+  ]
+}
+```
+
+표지가 이미지가 아니면 `The video cover must be a JPEG, PNG or WebP image.` 오류가 발생합니다. `upload_token`, `url`, `id` 중 하나를 정확히 지정하지 않으면 `Choose an image for the video cover.` 오류가 발생합니다. YouTube는 Shorts 처리를 마친 뒤 표지를 설정합니다. [YouTube 표지](/ko/platforms/youtube#cover)를 참고하세요.
+
+## 미디어를 바꿀 수 있는 상태
+
+게시 전까지 미디어를 추가하거나 바꿀 수 있습니다. `publishing`, `published`, `failed` 상태의 게시물에 미디어를 보내면 `422`와 `This post has already been processed and cannot be re-published. Duplicate it to try again.`을 반환합니다.

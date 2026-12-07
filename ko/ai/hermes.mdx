@@ -1,0 +1,328 @@
+---
+title: "Hermes"
+description: "TryPost를 원격 MCP 서버로 Hermes Agent에 연결하세요."
+icon: "/images/ai/hermes.png"
+---
+
+[Hermes Agent](https://hermes-agent.nousresearch.com/)는 [Nous Research](https://nousresearch.com/)의 오픈소스 에이전트입니다. TryPost를 원격 HTTP MCP 서버로 추가하면 Hermes CLI, [Desktop](https://hermes-agent.nousresearch.com/docs/user-guide/desktop) 앱 또는 같은 설치 환경에서 이미 실행 중인 [메시징 게이트웨이](https://hermes-agent.nousresearch.com/docs/user-guide/messaging)에서 소셜 미디어 게시물을 예약하고, 게시하고, 관리할 수 있습니다.
+
+이 페이지에서는 **Hermes를 MCP 클라이언트로** 사용해 TryPost에 연결합니다. Hermes 자체를 다른 에이전트에 제공하는 명령은 [`hermes mcp serve`](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)입니다.
+
+<Note>
+  [Nous에서 승인한 MCP 카탈로그](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)에는 TryPost가 없습니다. 인수 없이 `hermes mcp`를 실행하거나 `hermes mcp picker`, `hermes mcp install`을 실행하면 카탈로그에 있는 항목만 나옵니다. `auth: oauth`를 지정해 사용자 지정 HTTP 서버를 추가하세요.
+</Note>
+
+## 준비 사항
+
+- [Hermes Agent](https://hermes-agent.nousresearch.com/docs/getting-started/installation) 설치(CLI, [Desktop](https://hermes-agent.nousresearch.com/docs/user-guide/desktop) 또는 둘 다). [표준 설치](https://hermes-agent.nousresearch.com/docs/guides/use-mcp-with-hermes)에 MCP가 이미 포함되어 있습니다. 명령을 실행했을 때 MCP 추가 의존성이 없다고 표시하면 다음을 실행합니다.
+
+  ```bash
+  cd ~/.hermes/hermes-agent
+  uv pip install -e ".[mcp]"
+  ```
+
+- 활성 상태인 TryPost Cloud 계정
+
+## 서버 URL
+
+아래 URL을 그대로 사용합니다. 끝에 슬래시를 붙이지 마세요. OAuth 인증 URL이나 `/api`를 사용하지 마세요.
+
+```
+https://app.trypost.it/mcp/trypost
+```
+
+Hermes의 기본 전송 방식인 Streamable HTTP를 사용합니다. `transport: sse`를 설정하지 마세요.
+
+## 설정
+
+Hermes는 `~/.hermes/config.yaml`의 `mcp_servers` 아래에 서버를 저장합니다. 호스팅된 OAuth 서버에는 `url`과 `auth: oauth`를 지정하며, [처음 연결할 때나 `hermes mcp login`을 실행할 때](https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh) 브라우저 인증을 완료합니다.
+
+아래 방법 중 **하나**를 골라 서버를 추가합니다. `add`가 성공했다면 `login`을 실행하지 마세요. `hermes mcp login`은 디스크에 저장한 토큰을 지우고 브라우저 인증을 다시 시작합니다. [CLI 명령 레퍼런스](https://hermes-agent.nousresearch.com/docs/reference/cli-commands)를 참고하세요.
+
+<Steps>
+  <Step title="TryPost MCP 서버 추가">
+    **CLI에서 추가.** [`hermes mcp add`](https://hermes-agent.nousresearch.com/docs/reference/cli-commands)는 서버 설정을 작성하고 즉시 연결합니다. 이때 처음 OAuth 인증을 진행하므로 브라우저에서 로그인할 시간을 충분히 지정합니다.
+
+    ```bash
+    hermes mcp add trypost --url https://app.trypost.it/mcp/trypost --auth oauth --connect-timeout 300
+    ```
+
+    `--auth`에는 `oauth`와 `header`만 지정할 수 있습니다. **`oauth`**를 사용합니다.
+
+    1. TryPost에 로그인하고 **워크스페이스:** 항목에서 연결할 워크스페이스를 고른 뒤 **승인**을 클릭합니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+    2. `Enable all N tools? [Y/n/select]`가 표시되면 **Y**를 입력합니다. **n**을 입력하면 취소하고 서버도 저장하지 않습니다. **select**는 `tools.include` 목록을 작성하고, 선택하지 않은 도구를 숨깁니다. 게시나 삭제 도구도 숨길 수 있습니다.
+
+    연결에 실패하면 Hermes가 **Save config anyway?**를 표시하고 `enabled: false`로 저장할 수 있습니다. `config.yaml`에서 `enabled: true`로 바꾸고 아래 로그인 명령을 실행하세요.
+
+    **YAML로 추가한 뒤 로그인.** [Hermes의 OAuth HTTP 서버 설명](https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference)과 같은 설정입니다. [직접 설정하기](#manual-configuration)의 블록을 작성하세요. Hermes가 실행 중이라면 세션에서 자동으로 다시 로드되기를 기다리지 마세요. [자동 다시 로드는 30초](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)만 기다리므로 OAuth 인증을 끝내기 어렵습니다. **새** 터미널에서 다음을 실행합니다.
+
+    ```bash
+    hermes mcp login trypost
+    ```
+
+    `login`은 최대 5분 기다립니다. 나중에 다시 인증할 때도 같은 명령을 실행합니다.
+
+    **Desktop.** [Add to Hermes](#hermes-desktop) 링크를 열고 대화 상자에서 확인합니다. 앱에서 OAuth를 완료하지 않았다면 `login`을 실행하세요.
+  </Step>
+  <Step title="브라우저에서 로그인 완료">
+    처음 연결할 때 Hermes가 [인증 URL을 출력하고, 가능하면 브라우저를 연 뒤 루프백 콜백을 기다립니다](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp). TryPost는 동적 클라이언트 등록을 사용하므로 API 키, Client ID, Client Secret은 입력하지 않습니다.
+
+    인증을 마치면 `~/.hermes/mcp-tokens/trypost.json`에 파일을 씁니다(모드 `0o600`). 이후 세션에서는 이 파일을 재사용하고 토큰을 갱신합니다. 갱신에 실패하거나 `login`을 실행하면 다시 인증합니다.
+
+    SSH, VPS, 헤드리스 게이트웨이 등에서 브라우저가 `http://127.0.0.1:<port>/callback`에 접속할 수 없으면 [원격 및 헤드리스 Hermes](#remote-and-headless-hermes)를 참고하세요.
+  </Step>
+  <Step title="다시 로드하고 연결 확인">
+    ```bash
+    hermes mcp list
+    hermes mcp test trypost
+    hermes chat
+    ```
+
+    `hermes mcp list`에 `trypost`가 나타나고, `hermes mcp test trypost`가 연결해 도구를 나열해야 합니다.
+
+    이미 열린 세션에서는 `/reload-mcp`를 실행합니다. 그런 다음 [Hermes 문서](https://hermes-agent.nousresearch.com/docs/guides/use-mcp-with-hermes)에 나온 프롬프트로 확인합니다.
+
+    ```
+    Tell me which MCP-backed tools are available right now.
+    ```
+
+    TryPost 도구가 나타나면 다음과 같이 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+
+    Hermes는 각 도구를 `mcp__<server>__<tool>` 형식으로 등록합니다. 하이픈을 밑줄로 바꿔 `list-posts-tool`은 `mcp__trypost__list_posts_tool`로 표시합니다. 도구 이름을 입력할 필요 없이 자연어로 요청하면 됩니다. Hermes가 도구 호출 없이 답한다면 **trypost** MCP 서버를 쓰라고 요청하세요. [설정 레퍼런스](https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference)를 참고하세요.
+
+    [도구 레퍼런스](/ko/ai/tools-reference)에서 전체 도구와 권장 작업 순서를 확인하세요. 채널과 콘텐츠 유형을 고른 뒤 미디어를 첨부해 게시물을 만들고, 미리 본 다음 게시합니다.
+  </Step>
+</Steps>
+
+## 인증
+
+TryPost MCP는 **OAuth** 인증만 받습니다. 브라우저에서 `mcp:use` 범위로 로그인합니다. Hermes에서는 `auth: oauth`로 설정합니다. Hermes가 [검색, 동적 클라이언트 등록, PKCE, 토큰 교환 및 갱신](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)을 처리합니다.
+
+**설정 → API**의 개인 액세스 토큰은 [REST API](/ko/api-reference/introduction)에서만 쓸 수 있습니다. `/mcp/trypost`는 이 토큰을 받지 않습니다.
+
+<Warning>
+  `--auth header`를 지정하거나 `headers` 아래에 `Authorization: Bearer …`를 넣지 마세요. API 키를 붙여 넣으면 `403 MCP OAuth authorization required`를 반환합니다.
+</Warning>
+
+`oauth.client_id`와 `oauth.client_secret`은 추가하지 마세요. 이 필드는 동적 클라이언트 등록(DCR)을 거부하는 서버용입니다. [Hermes 문서](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)에서는 Google Drive와 Atlassian을 예로 듭니다. TryPost는 DCR을 지원합니다.
+
+TryPost 워크스페이스의 **설정 → MCP**에서 연결한 어시스턴트를 관리할 수 있습니다. Hermes에서 다시 로그인하려면 다음 명령을 실행합니다. 저장한 토큰을 **삭제**하고 브라우저 인증을 다시 진행합니다.
+
+```bash
+hermes mcp login trypost
+```
+
+`hermes mcp reauth trypost`도 서버 하나에 같은 작업을 합니다. `hermes mcp reauth --all`은 모든 `auth: oauth` 서버를 하나씩 처리합니다.
+
+## 할 수 있는 작업
+
+서버 연결을 승인하면 Hermes에서 다음 작업을 할 수 있습니다.
+
+| 작업 | 예시 |
+|------|----------|
+| **게시물** | 목록 조회, 만들기, 수정, 예약, 대기열에 추가, 게시, 미리보기, 삭제, 승인, 지표 가져오기 |
+| **미디어** | 공개 URL에서 첨부, 로컬 파일 업로드, 다른 게시물에 이미 첨부한 파일 재사용. 로컬 파일을 올리려면 업로드 명령을 직접 실행합니다. CLI 에이전트는 직접 실행할 수 있습니다. |
+| **계정** | 연결한 소셜 계정 조회, 게시 시간 설정, 대기열 관리, Pinterest 보드 및 Discord 채널 조회 |
+| **워크스페이스** | 현재 워크스페이스 조회, 아이디어, 서명, 라벨, 웹훅, Repurpose, API 키 관리, 분석 데이터 조회 |
+
+일부 작업은 워크스페이스 권한이 필요합니다. 승인에는 직접 게시 권한이 필요하고, 게시 시간과 웹훅, API 키는 관리자가 설정합니다. [권한](/ko/ai/introduction#permissions)을 참고하세요.
+
+게시하려면 Pinterest에 `board_id`, Discord에 `channel_id`, TikTok에 `privacy_level`이 필요합니다. Hermes에 먼저 보드나 채널 목록을 요청하세요. 자세한 설명과 원래 도구 이름은 [도구 레퍼런스](/ko/ai/tools-reference)를 참고하세요. `tools.include`와 `tools.exclude`에는 `mcp__…` 형식으로 바꾼 이름을 쓰지 말고 원래 이름을 씁니다.
+
+`hermes chat`, Hermes Desktop, 같은 설치 환경의 모든 [메시징 게이트웨이](https://hermes-agent.nousresearch.com/docs/user-guide/messaging)(Telegram, Discord, Slack 등)에서 같은 도구를 쓸 수 있습니다.
+
+## 직접 설정하기 {#manual-configuration}
+
+`hermes mcp add`가 작성하는 [OAuth HTTP 설정 형식](https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference)입니다.
+
+```yaml
+mcp_servers:
+  trypost:
+    url: "https://app.trypost.it/mcp/trypost"
+    auth: oauth
+```
+
+`~/.hermes/config.yaml`에 저장하고 새 터미널에서 `hermes mcp login trypost`를 실행합니다. `headers`, `transport`, `oauth.client_id`는 추가하지 마세요.
+
+설정 블록을 두고 서버를 숨기려면 `enabled: false`를 설정합니다. 제거하려면 다음을 실행합니다.
+
+```bash
+hermes mcp remove trypost
+```
+
+로그인한 뒤 Hermes에 표시할 도구를 바꾸려면 다음을 실행합니다.
+
+```bash
+hermes mcp configure trypost
+```
+
+## Hermes Desktop
+
+Desktop은 `~/.hermes/config.yaml`을 공유합니다. Desktop 설정에는 **MCP servers** 패널이 있습니다. 서버를 추가하고 인증한 뒤 이 패널을 열거나 Desktop에서 새 대화를 시작하면 도구를 불러옵니다.
+
+[Add to Hermes](https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference) 링크로 설치할 수 있습니다.
+
+```
+hermes://mcp/install?name=trypost&config=eyJ1cmwiOiJodHRwczovL2FwcC50cnlwb3N0Lml0L21jcC90cnlwb3N0IiwiYXV0aCI6Im9hdXRoIn0
+```
+
+링크를 열면 Desktop에 이름과 전체 설정이 표시되며, 확인을 눌러야 설치합니다. 기존 이름을 덮어쓰지 않으므로 이름이 겹치면 바꾸거나 취소합니다. 앱에서 아직 OAuth를 완료하지 않았다면 `hermes mcp login trypost`를 실행하세요.
+
+## 셀프 호스팅
+
+Hermes는 **에이전트가 실행되는 기기**에서 연결합니다. Hermes와 TryPost를 같은 호스트에서 실행한다면 로컬 `{APP_URL}`을 쓸 수 있습니다.
+
+<Accordion title="Hermes를 직접 호스팅한 인스턴스에 연결">
+  인스턴스의 MCP URL을 사용합니다. `{APP_URL}`을 실제 오리진으로 바꾸고 `hermes mcp add`에 전달하세요.
+
+  ```
+  {APP_URL}/mcp/trypost
+  ```
+
+  ```bash
+  hermes mcp add trypost --url https://trypost.yourdomain.com/mcp/trypost --auth oauth --connect-timeout 300
+  ```
+
+  `http://127.0.0.1:8000/mcp/trypost` 같은 루프백 URL은 Hermes가 같은 호스트에서 해당 주소에 접속할 수 있을 때만 작동합니다.
+
+  VPS, Docker 호스트, 메시징 게이트웨이에서 Hermes를 실행한다면 **그 호스트**에서 URL에 접속할 수 있어야 합니다. 내 노트북에서만 요청을 받는 TryPost 인스턴스에는 원격 Hermes가 접속할 수 없습니다. 인스턴스를 공개하거나 Hermes를 같은 기기에서 실행하세요.
+
+  해당 인스턴스에도 OAuth로 인증합니다. `headers`에 개인 액세스 토큰을 넣지 마세요.
+</Accordion>
+
+## 원격 및 헤드리스 Hermes {#remote-and-headless-hermes}
+
+Hermes와 브라우저가 서로 다른 기기에서 실행되면 `http://127.0.0.1:<port>/callback`으로 보낸 OAuth 콜백이 Hermes의 리스너에 도달하지 않습니다. 여기서 다루는 문제는 TryPost MCP 로그인에서 발생합니다. Hermes의 모델 제공자 로그인과는 별개입니다.
+
+[SSH에서 OAuth 사용](https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh)과 [mcp-oauth-remote-gateway](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway) 스킬을 참고해 순서대로 시도하세요. 먼저 브라우저에서 대시보드를 열고, 이어서 리디렉션 URL 붙여넣기나 SSH 터널을 시도합니다. 마지막으로 헤드리스 스킬을 사용합니다.
+
+<Accordion title="Hermes 대시보드(원격 게이트웨이에서 먼저 시도)">
+  원격 Hermes는 [웹 대시보드](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard)도 실행하는 경우가 많습니다. **내** 브라우저에서 대시보드를 열고 OAuth MCP 서버를 추가하거나 다시 인증하면 루프백 콜백 문제를 피할 수 있습니다. MCP 또는 Connectors 섹션을 찾으세요. CLI와 같은 `mcp_servers` 설정을 사용합니다. 호스트에 `HERMES_DASHBOARD_PUBLIC_URL`을 설정했다면 해당 공개 URL을 여세요.
+</Accordion>
+
+<Accordion title="리디렉션 URL 붙여 넣기">
+  대화형 터미널에서 `hermes mcp login trypost`를 실행하면 인증 URL을 출력하고 리디렉션 URL을 붙여 넣으라고 요청합니다. 노트북에서 인증 URL을 열고 워크스페이스를 고른 뒤 **승인**을 클릭합니다. 연결 오류가 표시될 수 있습니다. 주소 표시줄에서 전체 URL을 복사해 Hermes 프롬프트에 붙여 넣으세요. `?code=…&state=…` 문자열만 붙여 넣어도 됩니다. [SSH 및 원격 호스트에서 OAuth 사용](https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh)을 참고하세요.
+</Accordion>
+
+<Accordion title="SSH 포트 포워딩">
+  Hermes는 리스너가 사용하는 포트를 출력합니다(`Waiting for callback on http://127.0.0.1:<port>/callback`). 노트북의 별도 터미널에서 다음을 실행합니다.
+
+  ```bash
+  ssh -N -L <port>:127.0.0.1:<port> user@remote-host
+  ```
+
+  로컬 브라우저에서 인증 URL을 열어 완료하면 리디렉션이 터널을 거쳐 원격 리스너에 도달합니다. 사용할 포트가 이미 열려 있으면 Hermes가 다른 포트로 바꿀 수 있습니다. 가장 최근 `Waiting for callback` 메시지에 나온 포트를 사용하세요.
+</Accordion>
+
+<Accordion title="공개 HTTPS 콜백(Tailscale Funnel 또는 리버스 프록시)">
+  Hermes는 공개 HTTPS URL에서 리스너로 전달하는 프록시 콜백도 지원합니다. 포트를 고정하고 `oauth.redirect_uri`를 설정합니다. [MCP 가이드](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)를 참고하세요.
+
+  ```yaml
+  mcp_servers:
+    trypost:
+      url: "https://app.trypost.it/mcp/trypost"
+      auth: oauth
+      oauth:
+        redirect_port: 8765
+        redirect_uri: "https://oauth.example.ts.net/callback"
+  ```
+
+  이어서 `hermes mcp login trypost`를 실행합니다. 브라우저와 Hermes를 같은 노트북에서 실행한다면 이 설정은 필요하지 않습니다.
+</Accordion>
+
+<Accordion title="대화형 터미널이 없는 경우(게이트웨이 또는 봇 전용)">
+  대시보드를 열거나 프롬프트에 붙여 넣을 수 없다면 Nous의 스킬을 설치해 인증 절차를 진행합니다.
+
+  ```bash
+  hermes skills install official/mcp/mcp-oauth-remote-gateway
+  ```
+
+  스킬이 `~/.hermes/mcp-tokens/` 아래에 토큰을 쓰면 `/reload-mcp`를 실행합니다. [mcp-oauth-remote-gateway 문서](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway)를 참고하세요.
+</Accordion>
+
+<Accordion title="다른 사용자의 ~/.hermes 경로에 토큰을 저장함">
+  토큰은 로그인 명령을 실행한 Linux 사용자의 홈 디렉터리에 저장합니다. 게이트웨이나 systemd 유닛이 `root` 또는 전용 `hermes` 사용자로 실행된다면 `sudo -u hermes -i` 등의 명령으로 **그 사용자**로 인증하세요. 그래야 실행 중인 에이전트가 `~/.hermes/mcp-tokens/trypost.json`을 읽을 수 있습니다. [SSH에서 OAuth 사용](https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh)을 참고하세요.
+</Accordion>
+
+## 명령어 모음
+
+| 명령 | 설명 |
+|---------|----------------|
+| `hermes mcp add trypost --url https://app.trypost.it/mcp/trypost --auth oauth --connect-timeout 300` | 서버 설정을 작성하고 연결을 확인하는 동안 OAuth 인증 진행 |
+| `hermes mcp login trypost` | 캐시된 토큰을 지우고 다시 OAuth 인증. YAML로만 추가했다면 첫 인증. |
+| `hermes mcp reauth trypost` | 서버 하나에 `login`과 같은 작업 실행. `--all`은 모든 OAuth 서버에 실행. |
+| `hermes mcp list` | 설정한 서버 표시 |
+| `hermes mcp test trypost` | 연결 및 도구 확인 |
+| `hermes mcp configure trypost` | 사용할 도구 목록 변경 |
+| `hermes mcp remove trypost` | 서버 항목과 OAuth 토큰 제거 |
+| `/reload-mcp` | 실행 중인 `hermes chat` 세션에서 MCP를 다시 로드 |
+
+## 문제 해결
+
+<AccordionGroup>
+  <Accordion title="OAuth를 완료하기 전에 hermes mcp add 또는 login 시간이 초과됨">
+    `--connect-timeout` 없이 `add`를 실행하면 브라우저 로그인을 완료하기에 대기 시간이 짧습니다. `--connect-timeout 300`을 붙여 다시 실행하거나 YAML을 작성하고 **새** 터미널에서 `hermes mcp login trypost`를 실행하세요. `login`은 5분 기다립니다. 실행 중인 세션에서 `config.yaml`을 편집했다면 [자동 다시 로드를 기다리지 마세요](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp). 자동 다시 로드는 30초만 기다립니다. `add`가 성공한 직후에 `login`을 실행하면 방금 받은 토큰을 지웁니다.
+  </Accordion>
+  <Accordion title="설정에 서버가 있지만 Hermes가 TryPost 도구를 호출하지 않음">
+    `~/.hermes/mcp-tokens/trypost.json`이 있는지, `enabled`가 `false`인지 확인하세요. `mcp add`가 실패했을 때 비활성 상태로 저장했을 수 있습니다. `hermes mcp test trypost`를 실행한 뒤 `/reload-mcp`를 실행하거나 새 `hermes chat`을 시작하세요. 사용할 수 있는 MCP 도구를 물어봅니다. `tools.include`에 일부 도구만 저장했다면 `hermes mcp configure trypost`에서 모두 켜거나 `tools` 블록을 지우세요. `/reload-mcp`를 실행해도 메시지와 도구가 표시되지 않으면 오류 없이 실패했을 수 있습니다. `hermes mcp test trypost`를 실행하고 새 세션을 시작하세요.
+  </Accordion>
+  <Accordion title="login에 도구 목록은 나오지만 도구를 호출하면 시간이 초과됨">
+    Hermes 문서에서는 동적 클라이언트 등록(DCR)이 실패해 디스크에 토큰을 쓰지 못하면 이 문제가 생긴다고 설명합니다. TryPost는 DCR을 지원합니다. `auth: oauth`가 설정됐는지, `headers.Authorization`이 없는지, 로그인 후 `~/.hermes/mcp-tokens/trypost.json`이 있는지 확인하세요. 파일이 없으면 `hermes mcp login trypost`를 다시 실행합니다. Client ID는 추가하지 마세요.
+  </Accordion>
+  <Accordion title="Hermes가 서버에 접속할 수 없음">
+    TryPost Cloud는 이미 외부에서 접속할 수 있습니다. 직접 호스팅한다면 **Hermes 호스트**에서 URL에 접속할 수 있어야 합니다. 원격 게이트웨이는 노트북의 `localhost`에 접속할 수 없습니다.
+  </Accordion>
+  <Accordion title="HTTP 402 — Active subscription required">
+    OAuth 승인은 완료했지만 TryPost 계정이 활성 상태가 아닙니다. [app.trypost.it](https://app.trypost.it)에서 계정을 활성화한 뒤 `hermes mcp login trypost`를 다시 실행하세요. 직접 호스팅하는 인스턴스에서는 구독을 확인하지 않습니다. [소개](/ko/ai/introduction#troubleshooting)를 참고하세요.
+  </Accordion>
+  <Accordion title="HTTP 401 또는 재로그인 요청">
+    토큰이 만료됐거나 취소됐습니다. `hermes mcp login trypost`를 다시 실행하세요.
+  </Accordion>
+  <Accordion title="HTTP 403 — MCP OAuth authorization required">
+    `--auth header`, `headers`에 넣은 Bearer 토큰 또는 `mcp:use` 범위가 없는 OAuth 토큰으로 요청한 경우입니다. 헤더를 지우고 `auth: oauth`를 유지한 채 다시 로그인하세요.
+  </Accordion>
+  <Accordion title="hermes mcp install trypost를 실행해도 추가되지 않음">
+    `install`은 [카탈로그](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)에 있는 이름만 받습니다. TryPost는 카탈로그에 없습니다. `hermes mcp add`에 `--url`과 `--auth oauth`를 지정하세요.
+  </Accordion>
+</AccordionGroup>
+
+## 프롬프트 예시
+
+```
+Tell me which MCP-backed tools are available right now.
+```
+
+```
+Show me all my connected social media accounts
+```
+
+```
+Create a draft LinkedIn post for tomorrow at 9am New York time
+```
+
+```
+What posts do I have scheduled for this week?
+```
+
+```
+Attach the image at <a public image URL> to my draft, then show me the exact text each network will get
+```
+
+```
+Create a label called "Campaign" with color #f59e0b
+```
+
+## 관련 문서
+
+- [소개](/ko/ai/introduction) — MCP 개요, 인증, 공통 문제 해결
+- [도구 레퍼런스](/ko/ai/tools-reference) — 전체 도구와 매개변수, 게시 절차
+- [Hermes MCP 문서](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) — 클라이언트와 `mcp serve`의 차이, OAuth, 카탈로그
+- [Hermes MCP 설정 레퍼런스](https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference) — `mcp_servers` 키
+- [Hermes에서 MCP 사용](https://hermes-agent.nousresearch.com/docs/guides/use-mcp-with-hermes) — 추가, 테스트, 필터링, 다시 로드
+- [Hermes CLI](https://hermes-agent.nousresearch.com/docs/reference/cli-commands) — `hermes mcp` 하위 명령
+- [SSH에서 OAuth 사용](https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh) — 리디렉션 URL 붙여넣기 및 터널
+- [Hermes 웹 대시보드](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard) — 원격 게이트웨이의 MCP 패널

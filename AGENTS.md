@@ -8,7 +8,7 @@
 - Preview with `mint dev`; check with `npx mint validate` and `npx mint broken-links`.
 - Never rename or remove the frozen URLs listed below; every moved or removed slug gets a `docs.json` redirect.
 - Every factual claim must trace to the app at `~/Herd/trypost` (cite `file:line` in the PR).
-- Use active voice, second person, sentence-case headings, bold for UI labels exactly as in `lang/en/*.php`.
+- Use active voice, second person, sentence-case headings, bold for UI labels. Match the text rendered by the app in the page language (`lang/en/*.php` or `lang/ko/*.php`). Check the Vue component when a label has several translations or uses placeholders.
 
 Docs for [TryPost](https://trypost.it) — open-source social media scheduling platform. Built with [Mintlify](https://mintlify.com).
 
@@ -42,7 +42,7 @@ Same paths, user configures `APP_URL` in `.env`:
 
 ## Documentation Structure
 
-5 top-level tabs in `docs.json` (`navigation.tabs`):
+Each language has five tabs in `docs.json` (`navigation.languages[].tabs`):
 
 | Tab | Icon | Purpose |
 |-----|------|---------|
@@ -160,7 +160,7 @@ The full table (17 rows, including analytics, retention, Google Business review 
 
 ## Supported Languages
 
-17 locales (`App\Enums\User\Locale`): `en`, `uk`, `pt-BR`, `es`, `fr`, `de`, `it`, `nl`, `pl`, `el`, `ja`, `ko`, `zh`, `ru`, `tr`, `ar`, `id`. Docs are written in English only.
+17 locales (`App\Enums\User\Locale`): `en`, `uk`, `pt-BR`, `es`, `fr`, `de`, `it`, `nl`, `pl`, `el`, `ja`, `ko`, `zh`, `ru`, `tr`, `ar`, `id`. English docs use the existing URLs. Korean translations mirror the English MDX paths under `ko/`. Keep `ko/openapi.json` in sync with the canonical `openapi.json` and translate only display text. Use `x-mint.href` to keep each Korean operation URL aligned with its English URL under `/ko/`.
 
 ## Running Docs Locally
 

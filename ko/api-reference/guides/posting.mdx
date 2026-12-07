@@ -1,0 +1,380 @@
+---
+title: "게시"
+description: "API로 게시물을 만들고, 예약하고, 게시하세요. 대상 채널, 네트워크별 설정, 예약 방식, 스레드 답글, 콘텐츠 한도를 다룹니다."
+icon: "paper-plane"
+---
+
+이 가이드는 채널을 찾고, 네트워크의 요구 사항을 확인하고, 게시물을 만든 뒤 지정한 시각에 예약하거나 대기열에 넣거나 즉시 게시하는 과정을 설명합니다. 모든 예시는 [워크스페이스 API 키](/ko/api-reference/introduction#authentication)를 사용해 `https://app.trypost.it/api`를 호출합니다.
+
+<Steps>
+  <Step title="소셜 계정 조회">
+    게시할 채널을 찾고 한도를 확인합니다.
+  </Step>
+  <Step title="콘텐츠 유형 확인">
+    형식을 고르고 네트워크가 요구하는 값을 입력합니다.
+  </Step>
+  <Step title="게시물 만들기">
+    채널마다 게시물 하나를 만들거나, 여러 채널의 게시물을 한 번에 만듭니다.
+  </Step>
+  <Step title="예약하거나 게시하기">
+    시각을 정하거나, 채널 대기열에 넣거나, 바로 게시합니다.
+  </Step>
+</Steps>
+
+## 1. 소셜 계정 조회
+
+[소셜 계정 목록 조회](/ko/api-reference/social-accounts/list-social-accounts)는 워크스페이스에 연결된 채널을 반환합니다. 채널을 연결하거나 제거할 때는 앱을 사용합니다. API로는 채널을 조회할 수 있습니다.
+
+```bash
+curl https://app.trypost.it/api/social-accounts \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "9c8b7a65-4d3e-4f2a-8b1c-0d9e8f7a6b54",
+      "platform": "x",
+      "display_name": "TryPost",
+      "username": "trypostit",
+      "status": "connected",
+      "has_posting_schedule": true,
+      "timezone": "America/Sao_Paulo",
+      "posting_goal": 5,
+      "max_content_length": 280,
+      "long_posts": false,
+      "verified_badge": null
+    }
+  ],
+  "links": { "...": "..." },
+  "meta": { "...": "..." }
+}
+```
+
+게시할 때 확인할 필드입니다.
+
+| 필드 | 용도 |
+|---|---|
+| `id` | 게시물의 `social_account_id`에 사용 |
+| `platform` | 네트워크. 아래에서 볼 콘텐츠 유형과 설정을 결정 |
+| `status` | `connected` 상태인 계정에서만 게시 가능. `disconnected`와 `token_expired` 상태인 계정은 앱에서 다시 연결 |
+| `max_content_length` | 계정의 글자 수 한도. 긴 게시물을 지원하는 X 계정(`long_posts: true`)은 25000자, 그 외 X 계정은 280자 |
+| `has_posting_schedule` | 채널에 게시 시간을 설정했는지 표시. 대기열을 쓰려면 게시 시간이 필요 |
+| `timezone` | 채널의 시간대. 대기열 슬롯과 반복 예약에 적용 |
+
+## 2. 콘텐츠 유형 확인
+
+[콘텐츠 유형 목록 조회](/ko/api-reference/platform/list-content-types)는 네트워크별 콘텐츠 유형과 텍스트 및 해시태그 한도, 필수 설정, 형식마다 허용하는 미디어를 반환합니다.
+
+```bash
+curl https://app.trypost.it/api/content-types \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json"
+```
+
+게시물을 만들기 전에 다음 필드를 확인합니다.
+
+| 필드 | 의미 |
+|---|---|
+| `default_content_type` | `content_type`을 생략했을 때 적용할 형식 |
+| `content_types[].value` | `content_type`에 보낼 값. 예를 들어 `instagram_reel` |
+| `required_meta` | 게시물을 예약하거나 게시하기 전에 `meta`에 넣어야 할 설정 |
+| `max_content_length` | 네트워크의 글자 수 한도. 실제 게시에는 소셜 계정의 `max_content_length`를 적용 |
+| `max_hashtags` | 해시태그 한도. Instagram은 `5`, 나머지는 `null` |
+| `content_types[].captionless` | 텍스트를 보내지 않는 형식이면 `true`. Instagram과 Facebook 스토리가 해당 |
+| `content_types[].supports_thread_replies` | 스레드 답글을 받는 형식이면 `true`. X, Bluesky, Mastodon과 댓글을 지원하는 LinkedIn이 해당. `max_thread_replies`는 24개, LinkedIn은 1개 |
+| `content_types[].requires_media`, `min_media_count`, `max_media_count` | 형식에서 요구하는 미디어 조건 |
+
+`content_type`을 생략하면 앱과 같은 방식으로 선택합니다. Pinterest에서 동영상은 `pinterest_video_pin`, 여러 이미지는 `pinterest_carousel`입니다. TikTok에서 이미지만 보내면 `tiktok_photo`입니다. 나머지 네트워크는 각자의 기본 형식을 씁니다.
+
+### 필수 설정
+
+게시물의 `meta`에 네트워크 설정을 담습니다. 초안에는 생략할 수 있지만 예약하거나 게시하려면 아래 값을 지정해야 합니다.
+
+| 네트워크 | `meta`의 필수 값 | 값을 확인할 곳 |
+|---|---|---|
+| TikTok | `privacy_level`은 `PUBLIC_TO_EVERYONE`, `MUTUAL_FOLLOW_FRIENDS`, `FOLLOWER_OF_CREATOR`, `SELF_ONLY` 중 하나 | [TikTok 크리에이터 정보 조회](/ko/api-reference/social-accounts/get-tiktok-creator-info)에서 계정이 허용하는 공개 범위를 확인 |
+| Pinterest | `board_id` | [Pinterest 보드 목록 조회](/ko/api-reference/social-accounts/list-pinterest-boards) 또는 [Pinterest 보드 만들기](/ko/api-reference/social-accounts/create-pinterest-board) |
+| Discord | `channel_id` | [Discord 채널 목록 조회](/ko/api-reference/social-accounts/list-discord-channels) |
+| YouTube | 제목. `title` 또는 게시물 텍스트 첫 줄 | 최대 100자, `<`와 `>` 제외 |
+| Instagram(`instagram_reel`) | 음악을 넣으려면 `audio.id`와 `instagram-facebook` 계정 필요. 체험 릴스(`trial_graduation`)에는 `collaborators`를 지정할 수 없음 | [Instagram 오디오 검색](/ko/api-reference/social-accounts/search-instagram-audio) |
+| Google Business | `topic_type`이 `EVENT` 또는 `OFFER`이면 `event`에 `title`, `start_date`, `end_date` 필요. `call_to_action`에는 `url`이 필요하지만 `action_type`이 `NONE` 또는 `CALL`이면 생략 가능 | — |
+
+링크 미리보기, AI 라벨, Instagram 공동 작업자와 체험 릴스, YouTube 공개 범위와 카테고리, Mastodon 콘텐츠 경고, Threads 주제 등 나머지 설정은 선택 사항입니다. 네트워크별 전체 목록은 [게시물 만들기](/ko/api-reference/posts/create-post)의 `meta`에서 확인하세요. TryPost가 모르는 키는 버립니다. 다른 네트워크용 설정은 받아도 사용하지 않습니다.
+
+## 3. 게시물 만들기
+
+[게시물 만들기](/ko/api-reference/posts/create-post)는 **채널 하나**에 게시물 하나를 만듭니다. `social_account_id`, `content_type`, `meta`를 최상위에 나란히 보냅니다. `status`를 생략하면 초안으로 저장합니다. `platforms` 필드를 보내면 `422`를 반환합니다.
+
+```bash
+curl -X POST https://app.trypost.it/api/posts \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "content": "Our autumn collection is live.",
+    "media": [
+      { "url": "https://example.com/autumn.jpg", "alt": "Three jackets on a rail" }
+    ],
+    "social_account_id": "2b7e4c19-8f3a-4d6b-9c1e-5a0f7d2b8e63",
+    "content_type": "pinterest_pin",
+    "meta": {
+      "board_id": "1084231546543210987",
+      "link": "https://example.com/autumn"
+    }
+  }'
+```
+
+응답은 게시물(`201`)입니다. `status: "draft"`와 `publish_status: "pending"`을 반환하고, 채널 정보 `platform`, `content_type`, `meta`, `social_account`는 최상위에 둡니다. URL, 이전 업로드, 다른 게시물의 미디어를 첨부할 수 있습니다. [미디어 업로드](/ko/api-reference/guides/media-uploads)를 참고하세요.
+
+### 여러 채널에 한 번에 게시
+
+같은 게시물을 여러 채널에 보내려면 [여러 게시물 만들기](/ko/api-reference/posts/create-posts-in-batch)를 사용합니다. 앱에서 여러 채널을 고를 때처럼 대상마다 독립된 게시물 하나를 만들며, 같은 `post_group_id`를 공유합니다. 각 대상은 공통 `content`, `media`, `content_type`, `meta`를 덮어쓸 수 있습니다. 이 작업은 `status`가 필수입니다.
+
+```bash
+curl -X POST https://app.trypost.it/api/posts/batch \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "scheduled",
+    "scheduled_at": "2026-10-12T14:00:00Z",
+    "content": "Our autumn collection is live.",
+    "media": [{ "url": "https://example.com/autumn.jpg" }],
+    "destinations": [
+      { "social_account_id": "9c8b7a65-4d3e-4f2a-8b1c-0d9e8f7a6b54" },
+      {
+        "social_account_id": "5d1f8a27-3c6e-4b9d-a2f0-7e4c1b8d6a35",
+        "content_type": "tiktok_photo",
+        "meta": { "privacy_level": "PUBLIC_TO_EVERYONE" }
+      }
+    ]
+  }'
+```
+
+응답은 `{ "posts": [...] }`이며 대상마다 게시물 하나가 들어 있습니다. 유효성 검사에 실패하면 호출 전체를 중단합니다. 오류에는 `destinations.1.meta.privacy_level`처럼 어느 대상에서 실패했는지 표시합니다.
+
+## 4. 예약하거나 게시하기
+
+`status`에 따라 게시물의 처리 방식이 달라집니다. 게시물을 만들 때 보내거나 나중에 [게시물 수정](/ko/api-reference/posts/update-post)으로 보냅니다.
+
+| `status` | 결과 |
+|---|---|
+| `draft` | 편집할 수 있는 초안으로 저장. 기존의 예약 게시물을 수정하면 예약을 취소하고 마지막 `scheduled_at`을 초안에 유지 |
+| `scheduled` | `scheduled_at`에 게시하거나 `queue`, `queue_slot`을 지정한 경우 채널 대기열에서 게시 |
+| `publishing` | 즉시 게시 |
+
+### 시각을 지정해 예약
+
+`status: scheduled`와 `scheduled_at`을 보냅니다. 현재보다 늦고 `2038-01-19`보다 이른 시각이어야 합니다. UTC(`Z`)로 보내거나 오프셋을 넣습니다.
+
+```json
+{
+  "status": "scheduled",
+  "scheduled_at": "2026-10-12T14:00:00Z"
+}
+```
+
+### 채널 대기열에 추가
+
+채널에 게시 시간을 설정했다면(`has_posting_schedule: true`) `scheduled_at` 대신 `queue`를 보냅니다.
+
+- `next`는 채널의 첫 번째 빈 슬롯을 사용합니다.
+- `top`은 시각을 직접 지정한 게시물이 차지하지 않은 첫 슬롯을 사용합니다. 해당 슬롯부터 뒤에 있는 대기열 게시물은 다음 빈 슬롯으로 미룹니다.
+
+```json
+{
+  "status": "scheduled",
+  "queue": "next"
+}
+```
+
+슬롯을 하나 지정하려면 [빈 대기열 슬롯 조회](/ko/api-reference/channels/list-free-queue-slots)에서 반환한 시각을 `queue_slot`으로 보냅니다. [게시물 만들기](/ko/api-reference/posts/create-post)에서만 쓸 수 있습니다. 그사이 다른 게시물이 슬롯을 차지하면 `422`를 반환합니다. `queue`는 `scheduled_at`이나 `queue_slot`과 함께 보낼 수 없습니다. `queue_slot`으로 시각을 정하는 경우 `scheduled_at`은 생략합니다.
+
+대기열 게시물은 할당된 슬롯을 유지합니다. 순서를 바꾸려면 [대기열 순서 변경](/ko/api-reference/channels/reorder-queue) 또는 [게시물을 대기열 슬롯으로 이동](/ko/api-reference/channels/move-post-to-queue-slot)을 사용합니다. 시간을 바꾸려면 [게시 일정 수정](/ko/api-reference/channels/update-posting-schedule)을 사용합니다. 이 작업은 일정 전체를 교체합니다. 필수인 `timezone`과 현재 값을 유지할 `posting_goal`, `posting_schedule`을 모두 보냅니다. 생략한 값은 지웁니다. 게시물을 반복 예약하려면 [게시물 반복 예약 설정](/ko/api-reference/recurrence/set-post-recurrence)을 참고하세요.
+
+<Note>
+  같은 채널의 대기열을 이미 수정 중이면 API가 `409`를 반환합니다. 요청을 다시 보내세요.
+</Note>
+
+### 즉시 게시
+
+새 게시물을 만들거나 기존 초안이나 예약 게시물을 수정할 때 `status: publishing`을 보냅니다.
+
+```bash
+curl -X PUT https://app.trypost.it/api/posts/9d3c1f2a-6b4e-4c8a-9f1e-2a7b5c8d0e41 \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "publishing" }'
+```
+
+네트워크에 게시물을 전송하는 동안 응답은 `status: "publishing"`입니다. 전송을 마치면 `published` 또는 `failed`로 바뀝니다. 네트워크 쪽 상태는 `publish_status`에 들어 있습니다. 가능한 값은 `pending`, `publishing`, `retrying`, `pending_review`, `published`, `failed`, `rejected`, `deleted`입니다. `platform_url`은 실제 게시물의 링크이며, `error_message`에는 실패 원인이 들어 있습니다. 게시한 뒤 네트워크에서 게시물을 삭제하면 `status: published`와 `platform_url`을 유지하고 `publish_status`는 `deleted`로 바꿉니다. `post.deleted_on_network` 웹훅 이벤트로도 알립니다. [게시물 조회](/ko/api-reference/posts/get-post)를 주기적으로 호출하거나, [게시물 목록 조회](/ko/api-reference/posts/list-posts)에 `status=failed`를 보내 실패한 게시물을 확인하세요. 또는 [웹훅](/ko/api-reference/webhooks/create-webhook)으로 `post.published`와 `post.failed`를 구독하세요.
+
+워크스페이스 관리자만 API 키를 발급할 수 있으므로 API에서 만든 게시물은 [승인](/ko/api-reference/introduction#approvals) 단계를 거치지 않고 바로 게시할 수 있습니다.
+
+## 스레드 답글
+
+X, Bluesky, Mastodon 게시물은 답글을 최대 **24개**까지 붙일 수 있습니다. 첫 게시물 아래에 답글을 순서대로 게시합니다. `meta.thread_replies`에 각 답글을 `{ "text", "media" }` 형식으로 보냅니다.
+
+```json
+{
+  "content": "1/ We rebuilt scheduling from scratch. Here is what changed.",
+  "status": "scheduled",
+  "queue": "next",
+  "social_account_id": "9c8b7a65-4d3e-4f2a-8b1c-0d9e8f7a6b54",
+  "content_type": "x_post",
+  "meta": {
+    "thread_replies": [
+      { "text": "2/ Every channel now has its own posting times." },
+      {
+        "text": "3/ Full changelog below.",
+        "media": [{ "url": "https://example.com/changelog.png" }]
+      }
+    ]
+  }
+}
+```
+
+- 답글에는 텍스트나 미디어가 필요합니다. 투표 답글은 텍스트가 필요하며 미디어를 넣을 수 없습니다.
+- 답글마다 계정의 글자 수 한도를 적용합니다. X는 280자(긴 게시물은 25000자), Bluesky는 300자, Mastodon은 500자입니다. Mastodon은 콘텐츠 경고(`spoiler_text`)를 각 답글에 반복해 붙이며 글자 수에 포함합니다.
+- 답글의 미디어는 해당 답글에만 붙습니다. `url`, `id`, `upload_token` 중 하나로 최대 4개까지 보냅니다. 각 네트워크의 미디어 규칙을 따릅니다.
+- [게시물 수정](/ko/api-reference/posts/update-post)에서 `thread_replies`를 보내면 목록 전체를 교체합니다.
+- X와 Mastodon에서는 미디어 없이 `{ "text", "poll" }` 형식으로 투표 답글을 쓸 수 있습니다. [스레드의 투표](#polls-in-a-thread)를 참고하세요.
+
+게시를 끝내지 못해도 이미 올라간 답글은 유지합니다. 다시 시도하면 다음 답글부터 게시합니다.
+
+### LinkedIn 댓글 {#linkedin-comment}
+
+LinkedIn 게시물(`linkedin_post` 또는 `linkedin_page_post`)에는 `meta.thread_replies`로 답글 **하나**를 넣을 수 있습니다. 게시물 바로 뒤에 같은 프로필이나 페이지가 댓글로 올립니다.
+
+```json
+{
+  "content": "We just shipped scheduled threads.",
+  "status": "scheduled",
+  "queue": "next",
+  "social_account_id": "9c8b7a65-4d3e-4f2a-8b1c-0d9e8f7a6b54",
+  "content_type": "linkedin_post",
+  "meta": {
+    "thread_replies": [
+      { "text": "Read more: https://trypost.it/blog/threads" }
+    ]
+  }
+}
+```
+
+- 댓글은 `linkedin_post`나 `linkedin_page_post`의 답글입니다. 댓글 자체에 `content_type`을 지정하지 않습니다. 게시물의 `content_type`으로 `linkedin_comment`를 보내면 거부합니다.
+- 댓글은 텍스트만 받으며 최대 3000자입니다. HTML은 게시물과 같은 방식으로 처리합니다. 굵게 표시하거나 밑줄을 긋는 태그는 변환하고 나머지 태그는 지웁니다. 댓글에 들어간 링크에는 미리보기 카드를 붙이지 않습니다.
+- 초안에는 다른 스레드처럼 미디어를 포함한 답글을 최대 24개까지 넣을 수 있습니다. 예약하거나 게시할 때는 두 번째 답글(“Only one comment can follow this post.”), 댓글에 첨부한 미디어, 빈 댓글(“Your comment is empty.”), 3000자를 넘는 댓글을 거부합니다.
+- 게시 직후 LinkedIn이 댓글을 받을 준비가 안 됐다면 `publish_status`는 최대 약 5분 동안 `retrying` 상태입니다. 다시 시도할 때는 댓글만 추가합니다. LinkedIn이 댓글을 거부하거나 시간이 지나도 준비되지 않으면 게시물은 `failed` 상태가 되고 “Published 1 of 2 posts in the thread: …”를 반환합니다. 네트워크에 올라간 게시물은 유지합니다.
+
+## 투표
+
+투표 콘텐츠 유형은 X의 `x_poll`, Mastodon의 `mastodon_poll`, Threads의 `threads_poll`입니다. 게시물의 `content`가 질문이고, `meta.poll`에 선택지를 담습니다. X와 Mastodon에서는 투표 시간도 지정합니다.
+
+```json
+{
+  "content": "Which feature should we ship next?",
+  "status": "scheduled",
+  "queue": "next",
+  "social_account_id": "9c8b7a65-4d3e-4f2a-8b1c-0d9e8f7a6b54",
+  "content_type": "x_poll",
+  "meta": {
+    "poll": {
+      "options": ["Calendar sync", "Bulk upload", "Dark mode"],
+      "duration_minutes": 1440
+    }
+  }
+}
+```
+
+| | X(`x_poll`) | Mastodon(`mastodon_poll`) | Threads(`threads_poll`) |
+|---|---|---|---|
+| `options` | 선택지 2–4개, 각각 1–25자 | 선택지 2–4개, 각각 1–50자 | 선택지 2–4개, 각각 1–25자 |
+| `duration_minutes` | 5–10080분(7일), 필수 | 5–43200분(30일), 필수 | Threads가 시간을 정하므로 보낸 값은 버림 |
+| `multiple` | — | `true`이면 여러 선택지에 투표 가능(기본값 `false`) | — |
+| `hide_totals` | — | `true`이면 투표가 끝날 때까지 득표수 숨김(기본값 `false`) | — |
+| 질문 | `content`. 긴 게시물을 지원하는 계정도 최대 280자 | `content`. 콘텐츠 경고를 포함한 500자 한도 안에서 작성 | `content`. 500자 한도 안에서 작성 |
+| 답글 투표 | 지원 | 지원 | 지원하지 않음(Threads에는 스레드 답글이 없음) |
+
+게시물을 저장할 때 네트워크가 받지 않는 키는 버립니다. Mastodon 이외 네트워크에 보낸 `multiple`과 `hide_totals`, Threads에 보낸 `duration_minutes`가 해당합니다.
+
+- `options`에 같은 선택지를 두 번 넣을 수 없습니다. 대소문자를 구분하지 않고 비교합니다. 빈 선택지는 버립니다. 모든 네트워크에서 X와 같은 방식으로 선택지의 글자 수를 셉니다. 🐧처럼 기본 다국어 평면 밖의 이모지는 두 글자로 셉니다.
+- 게시물 투표와 답글 투표 모두 초안을 포함해 저장할 때마다 검사합니다. 중복 선택지, 4개를 넘는 선택지, 네트워크의 글자 수 한도를 넘는 선택지, 네트워크 범위 밖의 `duration_minutes`, 미디어를 거부합니다.
+- 투표에는 미디어를 넣을 수 없습니다. 투표에 미디어를 보내거나 [미디어 업로드](/ko/api-reference/media-and-uploads/upload-media), [업로드한 미디어 첨부](/ko/api-reference/media-and-uploads/attach-media-from-upload), [URL에서 미디어 첨부](/ko/api-reference/media-and-uploads/attach-media-from-url) 작업으로 붙이면 “This post type can't include media. Change the post type to add media.”를 반환합니다.
+- 투표에는 링크 미리보기 카드를 붙이지 않습니다. Threads 투표에는 `topic_tag`, Mastodon 투표에는 콘텐츠 경고(`spoiler_text`)를 넣을 수 있습니다.
+- 초안에는 질문, 선택지, 투표 시간을 생략할 수 있습니다. 예약하거나 게시하려면 질문과 선택지 2개 이상이 필요합니다. X와 Mastodon에는 `duration_minutes`도 필요합니다. API에서 투표 시간의 기본값을 제공하지 않습니다.
+- [게시물 수정](/ko/api-reference/posts/update-post)은 `meta.poll`을 키별로 병합합니다. `duration_minutes`만 보내면 저장되어 있는 선택지를 유지합니다. `options`는 목록을 통째로 교체합니다. `meta.poll`은 투표 콘텐츠 유형에서만 유지합니다. `content_type`을 `x_post`, `mastodon_post`, `threads_post`로 돌리거나 다른 유형에 투표를 보내면 해당 값을 버립니다.
+
+다음은 여러 선택지를 고를 수 있고 득표수를 숨기는 Mastodon 투표입니다.
+
+```json
+{
+  "content": "Which days work for the community call?",
+  "status": "draft",
+  "social_account_id": "5f4e3d2c-1b0a-4f9e-8d7c-6b5a4f3e2d1c",
+  "content_type": "mastodon_poll",
+  "meta": {
+    "poll": {
+      "options": ["Monday", "Wednesday", "Friday"],
+      "duration_minutes": 4320,
+      "multiple": true,
+      "hide_totals": true
+    }
+  }
+}
+```
+
+### 스레드의 투표 {#polls-in-a-thread}
+
+X와 Mastodon에서는 스레드의 모든 답글에 네트워크 규칙을 따라 투표를 넣을 수 있습니다. 답글의 `text`가 질문입니다.
+
+```json
+{
+  "content": "1/ We rebuilt scheduling from scratch.",
+  "content_type": "x_post",
+  "meta": {
+    "thread_replies": [
+      { "text": "2/ Every channel now has its own posting times." },
+      {
+        "text": "3/ Which part should we cover next?",
+        "poll": { "options": ["Queues", "Approvals"], "duration_minutes": 4320 }
+      }
+    ]
+  }
+}
+```
+
+Bluesky와 LinkedIn에서는 답글의 `poll`을 버립니다. [Repurpose](/ko/api-reference/repurposes/create-repurpose) 대상에 투표를 지정할 수 없습니다.
+
+### 투표 결과
+
+[게시물 미리보기 조회](/ko/api-reference/posts/get-post-preview)는 실제로 보낼 게시물 투표와 각 답글 투표를 반환합니다. 게시한 뒤 [게시물 지표 조회](/ko/api-reference/posts/get-post-metrics)를 호출하면 `metrics.publication.poll`에 득표수가 들어 있고, `metrics.publication.thread_polls`에 각 답글 투표가 들어 있습니다. `reply`는 0부터 세는 답글의 위치입니다. 투표 결과는 다른 게시물 지표와 함께 조회합니다.
+
+- **X**는 게시 약 1시간 뒤, 그리고 2일, 3일, 7일, 14일, 28일 뒤에 조회합니다.
+- **Mastodon**은 게시 약 1시간 뒤, 그리고 31일간 매일 한 번씩 조회합니다. 여러 선택지에 투표할 수 있으면 `multiple: true`와 투표한 사람 수인 `voters`도 반환합니다. 득표수를 숨긴 투표는 Mastodon이 공개할 때까지 `totals_hidden: true`와 선택지마다 득표수 0을 반환합니다. 답글 투표는 Mastodon 4.3 이상을 실행하는 인스턴스에서 조회합니다.
+- **Threads**는 게시 약 1시간 뒤, 그리고 30일간 매일 한 번씩 조회합니다. 투표가 끝난 뒤 조회해 종료 상태를 저장하면 더는 조회하지 않습니다. `end_datetime`은 Threads가 지정한 종료 시각입니다.
+
+투표가 끝난 뒤 조회에서 종료 상태를 확인하면 `voting_status`를 `closed`로 표시합니다.
+
+## 콘텐츠 한도
+
+게시물을 예약하거나 게시할 때 네트워크 한도를 검사합니다. 초안은 네트워크 한도를 넘길 수 있습니다. 단, 25000자 한도는 초안을 포함한 모든 게시물에 적용합니다.
+
+- **계정별 텍스트 한도.** 네트워크로 보낼 텍스트가 계정의 `max_content_length` 안에 들어야 합니다. 긴 게시물을 지원하는 X 계정은 25000자, 나머지 X 계정은 280자까지 쓸 수 있습니다. X 투표 질문은 모든 계정에서 최대 280자입니다. 이모지는 한 글자로 셉니다.
+- **Instagram 해시태그.** Instagram은 게시물마다 해시태그를 최대 **5개** 받습니다.
+- **스토리 캡션.** `instagram_story`와 `facebook_story`는 텍스트를 보내지 않습니다. 텍스트를 게시하거나 글자 수를 세지 않으며 해시태그 한도도 적용하지 않습니다.
+- **미디어.** 콘텐츠 유형마다 미디어 개수, 크기, 길이, 가로세로 비율 규칙이 다릅니다. [콘텐츠 유형 목록 조회](/ko/api-reference/platform/list-content-types)와 [Instagram](/ko/platforms/instagram), [X](/ko/platforms/x-twitter), [TikTok](/ko/platforms/tiktok) 같은 네트워크 페이지에서 확인합니다.
+
+<Tip>
+  [게시물 미리보기 조회](/ko/api-reference/posts/get-post-preview)는 게시물 채널에 보낼 텍스트(`sanitized_content`), 글자 수, 계정 한도를 반환합니다. TryPost Cloud는 X의 링크 요금 정책을 적용받지 않도록 링크를 `example(.)com` 형식으로 바꿉니다. 미리보기에서도 바꾼 텍스트를 표시합니다. [게시물의 링크](/ko/platforms/x-twitter#links-in-posts)를 참고하세요.
+</Tip>
+
+## 수정, 삭제 및 오류
+
+- [게시물 수정](/ko/api-reference/posts/update-post)은 보낸 필드만 바꿉니다. 채널은 바꿀 수 없습니다. 다른 채널에 게시하려면 새 게시물을 만드세요. 설정은 최상위 `content_type`과 `meta`로 보냅니다(`platforms`는 거부). `meta`는 저장한 설정과 병합합니다. 키를 지우려면 `null`을 보내세요. 불리언 설정은 지울 수 없으므로 `true` 또는 `false`를 보냅니다.
+- `publishing`, `published`, `failed` 게시물을 수정하거나 삭제하면 API가 `422`를 반환합니다.
+- [게시물 삭제](/ko/api-reference/posts/delete-post)는 TryPost에서만 게시물을 지웁니다. 네트워크에 이미 올린 게시물은 삭제하지 않습니다.
+- 유효성 검사 오류는 필드 이름을 키로 사용합니다. [게시물 만들기](/ko/api-reference/posts/create-post)와 [게시물 수정](/ko/api-reference/posts/update-post)에서는 `meta.board_id`, `content_type`, `content`, `media`가 예시입니다. [여러 게시물 만들기](/ko/api-reference/posts/create-posts-in-batch)에서는 `destinations.N.…` 형식을 사용합니다.

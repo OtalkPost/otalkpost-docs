@@ -1,0 +1,78 @@
+---
+title: "Perplexity"
+description: "TryPost를 Perplexity에 연결해 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/perplexity.svg"
+---
+
+[Perplexity](https://www.perplexity.ai)는 유료 요금제에서 사용자 지정 원격 MCP 커넥터를 지원합니다. TryPost를 연결하면 Perplexity 채팅과 [Computer](https://www.perplexity.ai/changelog/what-we-shipped---march-13-2026) 작업에서 소셜 미디어 게시 일정을 관리할 수 있습니다.
+
+<Note>
+  이 가이드에서는 **TryPost를 Perplexity에** 사용자 지정 원격 커넥터로 추가합니다. Claude나 Cursor 같은 다른 클라이언트에서 Perplexity 검색을 쓰려면 별도 제품인 [Perplexity MCP Server](https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server)를 사용합니다.
+</Note>
+
+## 준비 사항
+
+- Perplexity **Pro, Max 또는 Enterprise** 계정. Free 요금제에서는 [사용자 지정 원격 커넥터](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors)를 지원하지 않습니다.
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="Connectors 열기">
+    Perplexity에서 **Account Settings → Connectors**를 엽니다. **Computer**에서는 왼쪽 사이드바에서 **Connectors**를 열 수도 있습니다. **+ Custom connector**를 클릭합니다.
+  </Step>
+  <Step title="원격 커넥터 추가">
+    **Remote**를 고르고 다음과 같이 입력합니다.
+
+    | 항목 | 값 |
+    |-------|-------|
+    | **Name** | `TryPost` |
+    | **MCP Server URL** | `https://app.trypost.it/mcp/trypost` |
+    | **Authentication** | **OAuth 2.0**. TryPost는 동적 클라이언트 등록을 사용하므로 Client ID와 Secret을 비워 둡니다. |
+    | **Transport** | 옵션이 있다면 SSE에 앞서 Streamable HTTP를 선택합니다. 대부분 자동으로 감지합니다. |
+
+    사용자 지정 커넥터의 주의 사항을 확인한 뒤 **Add**를 클릭합니다.
+  </Step>
+  <Step title="TryPost 연결 승인">
+    새 커넥터 카드를 열고 OAuth 인증을 완료합니다. TryPost에 로그인하고 **워크스페이스:** 항목에서 연결할 워크스페이스를 고른 뒤 **승인**을 클릭합니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다. 커넥터에 연결 상태가 표시되면 TryPost 도구를 사용할 수 있습니다.
+  </Step>
+  <Step title="대화에서 TryPost 사용">
+    새 대화나 Computer 작업을 시작합니다. 해당 대화에서 **TryPost** 커넥터가 꺼져 있으면 켠 다음 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+
+    Perplexity가 TryPost 도구를 호출해 게시물을 가져옵니다.
+  </Step>
+</Steps>
+
+<Note>
+  Perplexity는 클라우드에서 HTTPS로 MCP 서버에 접속합니다. 호스팅 엔드포인트 `https://app.trypost.it/mcp/trypost`는 별도 설정 없이 작동합니다. 직접 호스팅하는 인스턴스는 외부 인터넷에서 HTTPS로 접속할 수 있도록 설정하거나 터널을 사용하세요.
+</Note>
+
+<Warning>
+  커넥터 인증 방식으로 **OAuth 2.0**을 선택하세요. TryPost는 `/mcp/trypost`에서 개인 액세스 토큰을 거부합니다. Perplexity의 “API Key” 인증 방식으로는 TryPost MCP에 연결할 수 없습니다.
+</Warning>
+
+<Accordion title="Enterprise 및 조직 커넥터">
+  Enterprise 관리자는 조직 전체와 커넥터를 공유하고 구성원에게 개별 추가를 허용할지 정할 수 있습니다. 관리자가 조직 전체 인증을 설정하지 않으면 구성원마다 OAuth 커넥터를 인증합니다.
+</Accordion>
+
+## 프롬프트 예시
+
+```
+Show me all my connected social media accounts
+```
+
+```
+Create a draft LinkedIn post for tomorrow at 9am New York time
+```
+
+```
+What posts do I have scheduled for this week?
+```
+
+```
+Create a label called "Campaign" with color #f59e0b
+```

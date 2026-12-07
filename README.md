@@ -32,8 +32,15 @@ Changes pushed to the `main` branch are deployed automatically via the [Mintlify
 ├── ai/                           # MCP server and client setup
 ├── self-hosting/                 # Requirements, install, Docker, production, upgrading
 ├── contributing.mdx, support.mdx
+├── ko/                           # Korean pages and OpenAPI reference
 └── docs.json                     # Navigation, OpenAPI, redirects
 ```
+
+## Translations
+
+English is the default language. Add Korean translations under `ko/` using the same page paths, then update both entries in `navigation.languages` in `docs.json`. Use `/ko/` for links to Korean pages and keep shared image URLs such as `/images/...`. Keep explicit heading IDs when updating translated headings.
+
+Update `openapi.json` first when the API changes. Mirror the contract in `ko/openapi.json` and translate its display text. Set each Korean operation's `x-mint.href` to its English documentation path prefixed with `/ko`.
 
 ## Links
 

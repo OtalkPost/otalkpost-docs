@@ -1,0 +1,69 @@
+---
+title: "OpenCode"
+description: "TryPost를 OpenCode에 연결해 터미널에서 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/opencode.svg"
+---
+
+[OpenCode](https://opencode.ai)는 터미널에서 실행하는 오픈소스 AI 코딩 어시스턴트입니다. TryPost MCP 서버에 연결하면 자연어로 소셜 미디어 게시 일정을 관리할 수 있습니다.
+
+## 준비 사항
+
+- OpenCode 설치
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="설정 파일 열기">
+    프로젝트 루트의 `opencode.json`을 편집합니다. 전역 설정에는 `~/.config/opencode/opencode.json`을 편집합니다.
+
+    ```json
+    {
+      "mcp": {
+        "trypost": {
+          "type": "remote",
+          "url": "https://app.trypost.it/mcp/trypost",
+          "enabled": true
+        }
+      }
+    }
+    ```
+
+    OpenCode는 URL에서 OAuth 설정을 찾으므로 `Authorization` 헤더는 넣지 않습니다.
+  </Step>
+  <Step title="`mcp auth`로 로그인">
+    OAuth 명령을 실행하면 OpenCode가 토큰을 캐시합니다.
+
+    ```bash
+    opencode mcp auth trypost
+    ```
+
+    OpenCode가 브라우저에서 TryPost를 엽니다. 로그인하고 **워크스페이스:** 항목에서 연결할 워크스페이스를 고른 뒤 **승인**을 클릭하고 터미널로 돌아옵니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="연결 확인">
+    OpenCode에서 다음과 같이 요청합니다.
+
+    ```
+    List all my TryPost social accounts
+    ```
+
+    문제가 있으면 `opencode mcp debug trypost`로 현재 토큰 상태를 확인합니다.
+  </Step>
+</Steps>
+
+<Tip>
+  계정을 바꾸려면 `opencode mcp logout trypost`로 캐시된 토큰을 취소합니다.
+</Tip>
+## 프롬프트 예시
+
+```
+Create a post for tomorrow at 9am São Paulo time
+```
+
+```
+Show me all my signatures
+```
+
+```
+Create a label called "Newsletter" with color #8b5cf6
+```

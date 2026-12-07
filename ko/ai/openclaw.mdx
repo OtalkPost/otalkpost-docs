@@ -1,0 +1,107 @@
+---
+title: "OpenClaw"
+description: "TryPost를 OpenClaw에 연결해 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/openclaw.svg"
+---
+
+[OpenClaw](https://openclaw.ai)는 내 기기에서 실행하는 오픈소스 개인 AI 어시스턴트입니다. 여러 채팅 채널에서 대화할 수 있습니다. TryPost MCP 서버에 연결하면 에이전트가 자연어 요청을 받아 소셜 미디어 게시 일정을 관리합니다.
+
+## 준비 사항
+
+- OpenClaw 설치 ([시작하기](https://docs.openclaw.ai/start/getting-started))
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="TryPost MCP 서버 추가">
+    OAuth와 Streamable HTTP를 사용하도록 원격 서버를 등록합니다.
+
+    ```bash
+    openclaw mcp add trypost \
+      --url https://app.trypost.it/mcp/trypost \
+      --transport streamable-http \
+      --auth oauth \
+      --oauth-scope mcp:use
+    ```
+
+    이 단계에서는 설정만 `~/.openclaw/openclaw.json`의 `mcp.servers` 아래에 저장합니다. 연결과 로그인은 다음 단계에서 진행합니다.
+  </Step>
+  <Step title="OAuth로 로그인">
+    로그인 절차를 시작합니다.
+
+    ```bash
+    openclaw mcp login trypost
+    ```
+
+    OpenClaw가 인증 URL을 출력하고 임시 PKCE 검증 값을 저장합니다. 브라우저에서 URL을 열고 TryPost에 로그인합니다. **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭합니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다. 승인 후 받은 코드를 명령에 넣습니다.
+
+    ```bash
+    openclaw mcp login trypost --code YOUR_CODE
+    ```
+  </Step>
+  <Step title="다시 로드하고 연결 확인">
+    실행 중인 에이전트나 Gateway 프로세스에 이전 도구 목록이 남아 있을 수 있습니다. 현재 CLI 프로세스에서 MCP 클라이언트를 다시 로드하고 연결을 검사합니다. Gateway를 다시 시작하거나 Control UI에서 **Save & Publish**를 눌러도 됩니다.
+
+    ```bash
+    openclaw mcp reload
+    openclaw mcp doctor trypost --probe
+    ```
+
+    다음 명령으로도 확인할 수 있습니다.
+
+    ```bash
+    openclaw mcp probe trypost
+    ```
+
+    그런 다음 Control UI, Telegram, Discord 등에서 OpenClaw 에이전트에 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Control UI의 **Settings → MCP**에서 서버를 관리합니다(`openclaw dashboard`, 경로 `/settings/mcp`). `openclaw mcp logout trypost`를 실행하면 서버 설정은 두고 저장된 OAuth 자격 증명만 지웁니다. `openclaw mcp status --verbose` 결과가 `authorization-required`이면 `openclaw mcp login trypost`를 다시 실행합니다.
+</Tip>
+
+## 직접 설정하기
+
+`openclaw mcp add`가 작성하는 설정과 같습니다.
+
+```json5
+{
+  mcp: {
+    servers: {
+      trypost: {
+        url: "https://app.trypost.it/mcp/trypost",
+        transport: "streamable-http",
+        auth: "oauth",
+        oauth: {
+          scope: "mcp:use",
+        },
+      },
+    },
+  },
+}
+```
+
+`~/.openclaw/openclaw.json`에 저장하고 `openclaw mcp login trypost`를 실행한 뒤 `--code` 단계까지 완료합니다.
+## 프롬프트 예시
+
+```
+Show me all my connected social media accounts
+```
+
+```
+Create a draft LinkedIn post for tomorrow at 9am New York time
+```
+
+```
+What posts do I have scheduled for this week?
+```
+
+```
+Create a label called "Campaign" with color #f59e0b
+```

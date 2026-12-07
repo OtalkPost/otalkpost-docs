@@ -19,354 +19,388 @@
   },
   "favicon": "/favicon.png",
   "navigation": {
-    "tabs": [
+    "languages": [
       {
-        "tab": "Documentation",
-        "icon": "book-open",
-        "groups": [
+        "language": "en",
+        "tabs": [
           {
-            "group": "Getting Started",
-            "pages": [
-              "index",
-              "getting-started/quickstart"
-            ]
-          },
-          {
-            "group": "Platforms",
-            "pages": [
-              "platforms/linkedin",
-              "platforms/x-twitter",
-              "platforms/facebook",
-              "platforms/instagram",
-              "platforms/tiktok",
-              "platforms/youtube",
-              "platforms/threads",
-              "platforms/pinterest",
-              "platforms/bluesky",
-              "platforms/mastodon",
-              "platforms/telegram",
-              "platforms/discord",
-              "platforms/google-business"
-            ]
-          },
-          {
-            "group": "Community",
-            "pages": [
-              "contributing",
-              "discussions",
-              "support"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API Reference",
-        "icon": "code",
-        "openapi": "openapi.json",
-        "groups": [
-          {
-            "group": "Overview",
-            "pages": [
-              "api-reference/introduction",
-              "api-reference/guides/posting",
-              "api-reference/guides/media-uploads"
-            ]
-          },
-          {
-            "group": "Posts",
-            "pages": [
-              "GET /posts",
-              "POST /posts",
-              "POST /posts/batch",
-              "GET /posts/{post}",
-              "PUT /posts/{post}",
-              "DELETE /posts/{post}",
-              "GET /posts/{post}/metrics",
-              "GET /posts/{post}/preview"
-            ]
-          },
-          {
-            "group": "Post notes",
-            "pages": [
-              "GET /posts/{post}/notes",
-              "POST /posts/{post}/notes",
-              "GET /posts/{post}/notes/{note}",
-              "PUT /posts/{post}/notes/{note}",
-              "DELETE /posts/{post}/notes/{note}",
-              "GET /posts/{post}/notes/mentionables",
-              "PUT /posts/{post}/notes/{note}/reactions",
-              "DELETE /posts/{post}/notes/{note}/reactions"
-            ]
-          },
-          {
-            "group": "Approvals",
-            "pages": [
-              "POST /posts/{post}/approve",
-              "POST /posts/{post}/reject"
-            ]
-          },
-          {
-            "group": "Recurrence",
-            "pages": [
-              "PATCH /posts/{post}/recurrence",
-              "DELETE /posts/{post}/recurrence"
-            ]
-          },
-          {
-            "group": "Media and uploads",
-            "pages": [
-              "POST /posts/{post}/media",
-              "POST /posts/{post}/media/from-upload",
-              "POST /posts/{post}/media/from-url",
-              "POST /uploads",
-              "POST /uploads/{token}"
-            ]
-          },
-          {
-            "group": "Social accounts",
-            "pages": [
-              "GET /social-accounts",
-              "GET /social-accounts/{account}/boards",
-              "POST /social-accounts/{account}/boards",
-              "GET /social-accounts/{account}/channels",
-              "GET /social-accounts/{account}/tiktok-creator-info",
-              "GET /social-accounts/{account}/instagram-audio",
-              "GET /social-accounts/{account}/instagram-audio/{audioId}"
-            ]
-          },
-          {
-            "group": "Channels",
-            "pages": [
-              "GET /channels/{account}/posting-schedule",
-              "PUT /channels/{account}/posting-schedule",
-              "POST /channels/{account}/posting-schedule/generate",
-              "POST /channels/{account}/posting-schedule/copy",
-              "GET /channels/{account}/queue/slots",
-              "PUT /channels/{account}/queue/order",
-              "PUT /channels/{account}/queue/slot"
-            ]
-          },
-          {
-            "group": "Ideas",
-            "pages": [
-              "GET /ideas",
-              "POST /ideas",
-              "DELETE /ideas",
-              "GET /ideas/{idea}",
-              "PUT /ideas/{idea}",
-              "DELETE /ideas/{idea}",
-              "POST /ideas/{idea}/duplicate",
-              "PUT /ideas/{idea}/move"
-            ]
-          },
-          {
-            "group": "Idea stages",
-            "pages": [
-              "GET /idea-stages",
-              "POST /idea-stages",
-              "PUT /idea-stages/order",
-              "PUT /idea-stages/{ideaStage}",
-              "DELETE /idea-stages/{ideaStage}"
-            ]
-          },
-          {
-            "group": "Analytics",
-            "pages": [
-              "GET /analytics",
-              "GET /analytics/publications/{publication}",
-              "GET /channels/{account}/insights",
-              "GET /channels/{account}/insights/publications"
-            ]
-          },
-          {
-            "group": "Labels",
-            "pages": [
-              "GET /labels",
-              "POST /labels",
-              "PUT /labels/{label}",
-              "DELETE /labels/{label}"
-            ]
-          },
-          {
-            "group": "Signatures",
-            "pages": [
-              "GET /signatures",
-              "POST /signatures",
-              "PUT /signatures/{signature}",
-              "DELETE /signatures/{signature}"
-            ]
-          },
-          {
-            "group": "Workspace",
-            "pages": [
-              "GET /workspace"
-            ]
-          },
-          {
-            "group": "API keys",
-            "pages": [
-              "GET /api-keys",
-              "POST /api-keys",
-              "DELETE /api-keys/{apiToken}"
-            ]
-          },
-          {
-            "group": "Webhooks",
-            "pages": [
-              "GET /webhooks",
-              "POST /webhooks",
-              "GET /webhooks/{webhook}",
-              "PUT /webhooks/{webhook}",
-              "DELETE /webhooks/{webhook}",
-              "GET /webhooks/{webhook}/logs",
-              "POST /webhooks/{webhook}/logs/{webhookLog}/replay",
-              "POST /webhooks/{webhook}/rotate-secret",
-              "POST /webhooks/{webhook}/send-test"
-            ]
-          },
-          {
-            "group": "Repurposes",
-            "pages": [
-              "GET /repurpose-source-formats",
-              "GET /repurposes",
-              "POST /repurposes",
-              "GET /repurposes/{repurpose}",
-              "PUT /repurposes/{repurpose}",
-              "DELETE /repurposes/{repurpose}",
-              "POST /repurposes/{repurpose}/activate",
-              "POST /repurposes/{repurpose}/disable",
-              "GET /repurposes/{repurpose}/items",
-              "POST /repurposes/{repurpose}/pause",
-              "POST /repurposes/{repurpose}/resume"
-            ]
-          },
-          {
-            "group": "Platform",
-            "pages": [
-              "GET /content-types"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Build with AI",
-        "icon": "microchip-ai",
-        "groups": [
-          {
-            "group": "Getting Started",
-            "pages": [
-              "ai/introduction",
-              "ai/tools-reference"
-            ]
-          },
-          {
-            "group": "Setup Guides",
-            "pages": [
-              "ai/claude",
-              "ai/claude-code",
-              "ai/claude-desktop",
-              "ai/chatgpt",
-              "ai/muse",
-              "ai/muse-code",
-              "ai/perplexity",
-              "ai/grok",
-              "ai/cursor",
-              "ai/devin",
-              "ai/vs-code",
-              "ai/github-copilot",
-              "ai/gemini-cli",
-              "ai/opencode",
-              "ai/openclaw",
-              "ai/hermes",
-              "ai/codex",
-              "ai/antigravity"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Knowledge Base",
-        "icon": "book",
-        "groups": [
-          {
-            "group": "Getting started",
-            "pages": [
-              "knowledge-base/introduction"
-            ]
-          },
-          {
-            "group": "Create",
-            "pages": [
-              "knowledge-base/create/ideas",
-              "knowledge-base/create/templates",
-              "knowledge-base/create/feeds"
-            ]
-          },
-          {
-            "group": "Publish",
-            "pages": [
-              "knowledge-base/publish/overview",
-              "knowledge-base/publish/composer",
-              "knowledge-base/media",
-              "knowledge-base/publish/queue",
-              "knowledge-base/publish/approvals",
-              "knowledge-base/publish/recurring-posts"
-            ]
-          },
-          {
-            "group": "Insights",
-            "pages": [
-              "knowledge-base/insights/overview",
-              "knowledge-base/insights/channel-insights"
-            ]
-          },
-          {
-            "group": "Repurpose",
-            "pages": [
-              "knowledge-base/repurpose"
-            ]
-          },
-          {
-            "group": "Channels",
-            "pages": [
-              "knowledge-base/channels/connecting",
-              "knowledge-base/channels/settings",
-              "knowledge-base/channels/disconnecting"
-            ]
-          },
-          {
-            "group": "Settings",
-            "pages": [
+            "tab": "Documentation",
+            "icon": "book-open",
+            "groups": [
               {
-                "group": "Personal",
+                "group": "Getting Started",
                 "pages": [
-                  "knowledge-base/settings/profile",
-                  "knowledge-base/settings/authentication",
-                  "knowledge-base/settings/preferences",
-                  "knowledge-base/settings/notifications"
+                  "index",
+                  "getting-started/quickstart"
+                ]
+              },
+              {
+                "group": "Platforms",
+                "pages": [
+                  "platforms/linkedin",
+                  "platforms/x-twitter",
+                  "platforms/facebook",
+                  "platforms/instagram",
+                  "platforms/tiktok",
+                  "platforms/youtube",
+                  "platforms/threads",
+                  "platforms/pinterest",
+                  "platforms/bluesky",
+                  "platforms/mastodon",
+                  "platforms/telegram",
+                  "platforms/discord",
+                  "platforms/google-business"
+                ]
+              },
+              {
+                "group": "Community",
+                "pages": [
+                  "contributing",
+                  "discussions",
+                  "support"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API Reference",
+            "icon": "code",
+            "openapi": "openapi.json",
+            "groups": [
+              {
+                "group": "Overview",
+                "pages": [
+                  "api-reference/introduction",
+                  "api-reference/guides/posting",
+                  "api-reference/guides/media-uploads"
+                ]
+              },
+              {
+                "group": "Posts",
+                "pages": [
+                  "GET /posts",
+                  "POST /posts",
+                  "POST /posts/batch",
+                  "GET /posts/{post}",
+                  "PUT /posts/{post}",
+                  "DELETE /posts/{post}",
+                  "GET /posts/{post}/metrics",
+                  "GET /posts/{post}/preview"
+                ]
+              },
+              {
+                "group": "Post notes",
+                "pages": [
+                  "GET /posts/{post}/notes",
+                  "POST /posts/{post}/notes",
+                  "GET /posts/{post}/notes/{note}",
+                  "PUT /posts/{post}/notes/{note}",
+                  "DELETE /posts/{post}/notes/{note}",
+                  "GET /posts/{post}/notes/mentionables",
+                  "PUT /posts/{post}/notes/{note}/reactions",
+                  "DELETE /posts/{post}/notes/{note}/reactions"
+                ]
+              },
+              {
+                "group": "Approvals",
+                "pages": [
+                  "POST /posts/{post}/approve",
+                  "POST /posts/{post}/reject"
+                ]
+              },
+              {
+                "group": "Recurrence",
+                "pages": [
+                  "PATCH /posts/{post}/recurrence",
+                  "DELETE /posts/{post}/recurrence"
+                ]
+              },
+              {
+                "group": "Media and uploads",
+                "pages": [
+                  "POST /posts/{post}/media",
+                  "POST /posts/{post}/media/from-upload",
+                  "POST /posts/{post}/media/from-url",
+                  "POST /uploads",
+                  "POST /uploads/{token}"
+                ]
+              },
+              {
+                "group": "Social accounts",
+                "pages": [
+                  "GET /social-accounts",
+                  "GET /social-accounts/{account}/boards",
+                  "POST /social-accounts/{account}/boards",
+                  "GET /social-accounts/{account}/channels",
+                  "GET /social-accounts/{account}/tiktok-creator-info",
+                  "GET /social-accounts/{account}/instagram-audio",
+                  "GET /social-accounts/{account}/instagram-audio/{audioId}"
+                ]
+              },
+              {
+                "group": "Channels",
+                "pages": [
+                  "GET /channels/{account}/posting-schedule",
+                  "PUT /channels/{account}/posting-schedule",
+                  "POST /channels/{account}/posting-schedule/generate",
+                  "POST /channels/{account}/posting-schedule/copy",
+                  "GET /channels/{account}/queue/slots",
+                  "PUT /channels/{account}/queue/order",
+                  "PUT /channels/{account}/queue/slot"
+                ]
+              },
+              {
+                "group": "Ideas",
+                "pages": [
+                  "GET /ideas",
+                  "POST /ideas",
+                  "DELETE /ideas",
+                  "GET /ideas/{idea}",
+                  "PUT /ideas/{idea}",
+                  "DELETE /ideas/{idea}",
+                  "POST /ideas/{idea}/duplicate",
+                  "PUT /ideas/{idea}/move"
+                ]
+              },
+              {
+                "group": "Idea stages",
+                "pages": [
+                  "GET /idea-stages",
+                  "POST /idea-stages",
+                  "PUT /idea-stages/order",
+                  "PUT /idea-stages/{ideaStage}",
+                  "DELETE /idea-stages/{ideaStage}"
+                ]
+              },
+              {
+                "group": "Analytics",
+                "pages": [
+                  "GET /analytics",
+                  "GET /analytics/publications/{publication}",
+                  "GET /channels/{account}/insights",
+                  "GET /channels/{account}/insights/publications"
+                ]
+              },
+              {
+                "group": "Labels",
+                "pages": [
+                  "GET /labels",
+                  "POST /labels",
+                  "PUT /labels/{label}",
+                  "DELETE /labels/{label}"
+                ]
+              },
+              {
+                "group": "Signatures",
+                "pages": [
+                  "GET /signatures",
+                  "POST /signatures",
+                  "PUT /signatures/{signature}",
+                  "DELETE /signatures/{signature}"
                 ]
               },
               {
                 "group": "Workspace",
                 "pages": [
-                  "knowledge-base/settings/workspaces",
-                  "knowledge-base/settings/members-and-permissions",
-                  "knowledge-base/settings/plans-and-billing"
+                  "GET /workspace"
                 ]
               },
               {
-                "group": "Content",
+                "group": "API keys",
                 "pages": [
-                  "knowledge-base/settings/signatures",
-                  "knowledge-base/settings/labels"
+                  "GET /api-keys",
+                  "POST /api-keys",
+                  "DELETE /api-keys/{apiToken}"
                 ]
               },
               {
-                "group": "Integrations",
+                "group": "Webhooks",
                 "pages": [
-                  "knowledge-base/settings/api-keys",
-                  "knowledge-base/settings/mcp",
-                  "knowledge-base/settings/webhooks"
+                  "GET /webhooks",
+                  "POST /webhooks",
+                  "GET /webhooks/{webhook}",
+                  "PUT /webhooks/{webhook}",
+                  "DELETE /webhooks/{webhook}",
+                  "GET /webhooks/{webhook}/logs",
+                  "POST /webhooks/{webhook}/logs/{webhookLog}/replay",
+                  "POST /webhooks/{webhook}/rotate-secret",
+                  "POST /webhooks/{webhook}/send-test"
+                ]
+              },
+              {
+                "group": "Repurposes",
+                "pages": [
+                  "GET /repurpose-source-formats",
+                  "GET /repurposes",
+                  "POST /repurposes",
+                  "GET /repurposes/{repurpose}",
+                  "PUT /repurposes/{repurpose}",
+                  "DELETE /repurposes/{repurpose}",
+                  "POST /repurposes/{repurpose}/activate",
+                  "POST /repurposes/{repurpose}/disable",
+                  "GET /repurposes/{repurpose}/items",
+                  "POST /repurposes/{repurpose}/pause",
+                  "POST /repurposes/{repurpose}/resume"
+                ]
+              },
+              {
+                "group": "Platform",
+                "pages": [
+                  "GET /content-types"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Build with AI",
+            "icon": "microchip-ai",
+            "groups": [
+              {
+                "group": "Getting Started",
+                "pages": [
+                  "ai/introduction",
+                  "ai/tools-reference"
+                ]
+              },
+              {
+                "group": "Setup Guides",
+                "pages": [
+                  "ai/claude",
+                  "ai/claude-code",
+                  "ai/claude-desktop",
+                  "ai/chatgpt",
+                  "ai/muse",
+                  "ai/muse-code",
+                  "ai/perplexity",
+                  "ai/grok",
+                  "ai/cursor",
+                  "ai/devin",
+                  "ai/vs-code",
+                  "ai/github-copilot",
+                  "ai/gemini-cli",
+                  "ai/opencode",
+                  "ai/openclaw",
+                  "ai/hermes",
+                  "ai/codex",
+                  "ai/antigravity"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Knowledge Base",
+            "icon": "book",
+            "groups": [
+              {
+                "group": "Getting started",
+                "pages": [
+                  "knowledge-base/introduction"
+                ]
+              },
+              {
+                "group": "Create",
+                "pages": [
+                  "knowledge-base/create/ideas",
+                  "knowledge-base/create/templates",
+                  "knowledge-base/create/feeds"
+                ]
+              },
+              {
+                "group": "Publish",
+                "pages": [
+                  "knowledge-base/publish/overview",
+                  "knowledge-base/publish/composer",
+                  "knowledge-base/media",
+                  "knowledge-base/publish/queue",
+                  "knowledge-base/publish/approvals",
+                  "knowledge-base/publish/recurring-posts"
+                ]
+              },
+              {
+                "group": "Insights",
+                "pages": [
+                  "knowledge-base/insights/overview",
+                  "knowledge-base/insights/channel-insights"
+                ]
+              },
+              {
+                "group": "Repurpose",
+                "pages": [
+                  "knowledge-base/repurpose"
+                ]
+              },
+              {
+                "group": "Channels",
+                "pages": [
+                  "knowledge-base/channels/connecting",
+                  "knowledge-base/channels/settings",
+                  "knowledge-base/channels/disconnecting"
+                ]
+              },
+              {
+                "group": "Settings",
+                "pages": [
+                  {
+                    "group": "Personal",
+                    "pages": [
+                      "knowledge-base/settings/profile",
+                      "knowledge-base/settings/authentication",
+                      "knowledge-base/settings/preferences",
+                      "knowledge-base/settings/notifications"
+                    ]
+                  },
+                  {
+                    "group": "Workspace",
+                    "pages": [
+                      "knowledge-base/settings/workspaces",
+                      "knowledge-base/settings/members-and-permissions",
+                      "knowledge-base/settings/plans-and-billing"
+                    ]
+                  },
+                  {
+                    "group": "Content",
+                    "pages": [
+                      "knowledge-base/settings/signatures",
+                      "knowledge-base/settings/labels"
+                    ]
+                  },
+                  {
+                    "group": "Integrations",
+                    "pages": [
+                      "knowledge-base/settings/api-keys",
+                      "knowledge-base/settings/mcp",
+                      "knowledge-base/settings/webhooks"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Self-Hosting",
+            "icon": "server",
+            "groups": [
+              {
+                "group": "Getting Started",
+                "pages": [
+                  "self-hosting/overview",
+                  "self-hosting/requirements"
+                ]
+              },
+              {
+                "group": "Installation",
+                "pages": [
+                  "self-hosting/installation",
+                  "self-hosting/docker"
+                ]
+              },
+              {
+                "group": "Configuration",
+                "pages": [
+                  "self-hosting/configuration",
+                  "self-hosting/ai",
+                  "self-hosting/production",
+                  "self-hosting/upgrading"
                 ]
               }
             ]
@@ -374,30 +408,404 @@
         ]
       },
       {
-        "tab": "Self-Hosting",
-        "icon": "server",
-        "groups": [
+        "language": "ko",
+        "navbar": {
+          "links": [
+            {
+              "label": "GitHub",
+              "href": "https://github.com/trypostit/trypost"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "TryPost Cloud 가입",
+            "href": "https://trypost.it"
+          }
+        },
+        "tabs": [
           {
-            "group": "Getting Started",
-            "pages": [
-              "self-hosting/overview",
-              "self-hosting/requirements"
+            "tab": "문서",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "시작하기",
+                "pages": [
+                  "ko/index",
+                  "ko/getting-started/quickstart"
+                ]
+              },
+              {
+                "group": "플랫폼",
+                "pages": [
+                  "ko/platforms/linkedin",
+                  "ko/platforms/x-twitter",
+                  "ko/platforms/facebook",
+                  "ko/platforms/instagram",
+                  "ko/platforms/tiktok",
+                  "ko/platforms/youtube",
+                  "ko/platforms/threads",
+                  "ko/platforms/pinterest",
+                  "ko/platforms/bluesky",
+                  "ko/platforms/mastodon",
+                  "ko/platforms/telegram",
+                  "ko/platforms/discord",
+                  "ko/platforms/google-business"
+                ]
+              },
+              {
+                "group": "커뮤니티",
+                "pages": [
+                  "ko/contributing",
+                  "ko/discussions",
+                  "ko/support"
+                ]
+              }
             ]
           },
           {
-            "group": "Installation",
-            "pages": [
-              "self-hosting/installation",
-              "self-hosting/docker"
+            "tab": "API 레퍼런스",
+            "icon": "code",
+            "openapi": {
+              "source": "ko/openapi.json",
+              "directory": "ko/api-reference"
+            },
+            "groups": [
+              {
+                "group": "개요",
+                "pages": [
+                  "ko/api-reference/introduction",
+                  "ko/api-reference/guides/posting",
+                  "ko/api-reference/guides/media-uploads"
+                ]
+              },
+              {
+                "group": "게시물",
+                "pages": [
+                  "GET /posts",
+                  "POST /posts",
+                  "POST /posts/batch",
+                  "GET /posts/{post}",
+                  "PUT /posts/{post}",
+                  "DELETE /posts/{post}",
+                  "GET /posts/{post}/metrics",
+                  "GET /posts/{post}/preview"
+                ]
+              },
+              {
+                "group": "게시물 메모",
+                "pages": [
+                  "GET /posts/{post}/notes",
+                  "POST /posts/{post}/notes",
+                  "GET /posts/{post}/notes/{note}",
+                  "PUT /posts/{post}/notes/{note}",
+                  "DELETE /posts/{post}/notes/{note}",
+                  "GET /posts/{post}/notes/mentionables",
+                  "PUT /posts/{post}/notes/{note}/reactions",
+                  "DELETE /posts/{post}/notes/{note}/reactions"
+                ]
+              },
+              {
+                "group": "승인",
+                "pages": [
+                  "POST /posts/{post}/approve",
+                  "POST /posts/{post}/reject"
+                ]
+              },
+              {
+                "group": "반복 게시",
+                "pages": [
+                  "PATCH /posts/{post}/recurrence",
+                  "DELETE /posts/{post}/recurrence"
+                ]
+              },
+              {
+                "group": "미디어 및 업로드",
+                "pages": [
+                  "POST /posts/{post}/media",
+                  "POST /posts/{post}/media/from-upload",
+                  "POST /posts/{post}/media/from-url",
+                  "POST /uploads",
+                  "POST /uploads/{token}"
+                ]
+              },
+              {
+                "group": "소셜 계정",
+                "pages": [
+                  "GET /social-accounts",
+                  "GET /social-accounts/{account}/boards",
+                  "POST /social-accounts/{account}/boards",
+                  "GET /social-accounts/{account}/channels",
+                  "GET /social-accounts/{account}/tiktok-creator-info",
+                  "GET /social-accounts/{account}/instagram-audio",
+                  "GET /social-accounts/{account}/instagram-audio/{audioId}"
+                ]
+              },
+              {
+                "group": "채널",
+                "pages": [
+                  "GET /channels/{account}/posting-schedule",
+                  "PUT /channels/{account}/posting-schedule",
+                  "POST /channels/{account}/posting-schedule/generate",
+                  "POST /channels/{account}/posting-schedule/copy",
+                  "GET /channels/{account}/queue/slots",
+                  "PUT /channels/{account}/queue/order",
+                  "PUT /channels/{account}/queue/slot"
+                ]
+              },
+              {
+                "group": "아이디어",
+                "pages": [
+                  "GET /ideas",
+                  "POST /ideas",
+                  "DELETE /ideas",
+                  "GET /ideas/{idea}",
+                  "PUT /ideas/{idea}",
+                  "DELETE /ideas/{idea}",
+                  "POST /ideas/{idea}/duplicate",
+                  "PUT /ideas/{idea}/move"
+                ]
+              },
+              {
+                "group": "아이디어 그룹",
+                "pages": [
+                  "GET /idea-stages",
+                  "POST /idea-stages",
+                  "PUT /idea-stages/order",
+                  "PUT /idea-stages/{ideaStage}",
+                  "DELETE /idea-stages/{ideaStage}"
+                ]
+              },
+              {
+                "group": "분석",
+                "pages": [
+                  "GET /analytics",
+                  "GET /analytics/publications/{publication}",
+                  "GET /channels/{account}/insights",
+                  "GET /channels/{account}/insights/publications"
+                ]
+              },
+              {
+                "group": "라벨",
+                "pages": [
+                  "GET /labels",
+                  "POST /labels",
+                  "PUT /labels/{label}",
+                  "DELETE /labels/{label}"
+                ]
+              },
+              {
+                "group": "서명",
+                "pages": [
+                  "GET /signatures",
+                  "POST /signatures",
+                  "PUT /signatures/{signature}",
+                  "DELETE /signatures/{signature}"
+                ]
+              },
+              {
+                "group": "워크스페이스",
+                "pages": [
+                  "GET /workspace"
+                ]
+              },
+              {
+                "group": "API 키",
+                "pages": [
+                  "GET /api-keys",
+                  "POST /api-keys",
+                  "DELETE /api-keys/{apiToken}"
+                ]
+              },
+              {
+                "group": "웹훅",
+                "pages": [
+                  "GET /webhooks",
+                  "POST /webhooks",
+                  "GET /webhooks/{webhook}",
+                  "PUT /webhooks/{webhook}",
+                  "DELETE /webhooks/{webhook}",
+                  "GET /webhooks/{webhook}/logs",
+                  "POST /webhooks/{webhook}/logs/{webhookLog}/replay",
+                  "POST /webhooks/{webhook}/rotate-secret",
+                  "POST /webhooks/{webhook}/send-test"
+                ]
+              },
+              {
+                "group": "Repurpose",
+                "pages": [
+                  "GET /repurpose-source-formats",
+                  "GET /repurposes",
+                  "POST /repurposes",
+                  "GET /repurposes/{repurpose}",
+                  "PUT /repurposes/{repurpose}",
+                  "DELETE /repurposes/{repurpose}",
+                  "POST /repurposes/{repurpose}/activate",
+                  "POST /repurposes/{repurpose}/disable",
+                  "GET /repurposes/{repurpose}/items",
+                  "POST /repurposes/{repurpose}/pause",
+                  "POST /repurposes/{repurpose}/resume"
+                ]
+              },
+              {
+                "group": "플랫폼",
+                "pages": [
+                  "GET /content-types"
+                ]
+              }
             ]
           },
           {
-            "group": "Configuration",
-            "pages": [
-              "self-hosting/configuration",
-              "self-hosting/ai",
-              "self-hosting/production",
-              "self-hosting/upgrading"
+            "tab": "AI 연동",
+            "icon": "microchip-ai",
+            "groups": [
+              {
+                "group": "시작하기",
+                "pages": [
+                  "ko/ai/introduction",
+                  "ko/ai/tools-reference"
+                ]
+              },
+              {
+                "group": "클라이언트 설정",
+                "pages": [
+                  "ko/ai/claude",
+                  "ko/ai/claude-code",
+                  "ko/ai/claude-desktop",
+                  "ko/ai/chatgpt",
+                  "ko/ai/muse",
+                  "ko/ai/muse-code",
+                  "ko/ai/perplexity",
+                  "ko/ai/grok",
+                  "ko/ai/cursor",
+                  "ko/ai/devin",
+                  "ko/ai/vs-code",
+                  "ko/ai/github-copilot",
+                  "ko/ai/gemini-cli",
+                  "ko/ai/opencode",
+                  "ko/ai/openclaw",
+                  "ko/ai/hermes",
+                  "ko/ai/codex",
+                  "ko/ai/antigravity"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "기능 가이드",
+            "icon": "book",
+            "groups": [
+              {
+                "group": "시작하기",
+                "pages": [
+                  "ko/knowledge-base/introduction"
+                ]
+              },
+              {
+                "group": "만들기",
+                "pages": [
+                  "ko/knowledge-base/create/ideas",
+                  "ko/knowledge-base/create/templates",
+                  "ko/knowledge-base/create/feeds"
+                ]
+              },
+              {
+                "group": "게시",
+                "pages": [
+                  "ko/knowledge-base/publish/overview",
+                  "ko/knowledge-base/publish/composer",
+                  "ko/knowledge-base/media",
+                  "ko/knowledge-base/publish/queue",
+                  "ko/knowledge-base/publish/approvals",
+                  "ko/knowledge-base/publish/recurring-posts"
+                ]
+              },
+              {
+                "group": "Insights",
+                "pages": [
+                  "ko/knowledge-base/insights/overview",
+                  "ko/knowledge-base/insights/channel-insights"
+                ]
+              },
+              {
+                "group": "Repurpose",
+                "pages": [
+                  "ko/knowledge-base/repurpose"
+                ]
+              },
+              {
+                "group": "채널",
+                "pages": [
+                  "ko/knowledge-base/channels/connecting",
+                  "ko/knowledge-base/channels/settings",
+                  "ko/knowledge-base/channels/disconnecting"
+                ]
+              },
+              {
+                "group": "설정",
+                "pages": [
+                  {
+                    "group": "개인",
+                    "pages": [
+                      "ko/knowledge-base/settings/profile",
+                      "ko/knowledge-base/settings/authentication",
+                      "ko/knowledge-base/settings/preferences",
+                      "ko/knowledge-base/settings/notifications"
+                    ]
+                  },
+                  {
+                    "group": "워크스페이스",
+                    "pages": [
+                      "ko/knowledge-base/settings/workspaces",
+                      "ko/knowledge-base/settings/members-and-permissions",
+                      "ko/knowledge-base/settings/plans-and-billing"
+                    ]
+                  },
+                  {
+                    "group": "콘텐츠",
+                    "pages": [
+                      "ko/knowledge-base/settings/signatures",
+                      "ko/knowledge-base/settings/labels"
+                    ]
+                  },
+                  {
+                    "group": "연동",
+                    "pages": [
+                      "ko/knowledge-base/settings/api-keys",
+                      "ko/knowledge-base/settings/mcp",
+                      "ko/knowledge-base/settings/webhooks"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "셀프 호스팅",
+            "icon": "server",
+            "groups": [
+              {
+                "group": "시작하기",
+                "pages": [
+                  "ko/self-hosting/overview",
+                  "ko/self-hosting/requirements"
+                ]
+              },
+              {
+                "group": "설치",
+                "pages": [
+                  "ko/self-hosting/installation",
+                  "ko/self-hosting/docker"
+                ]
+              },
+              {
+                "group": "설정",
+                "pages": [
+                  "ko/self-hosting/configuration",
+                  "ko/self-hosting/ai",
+                  "ko/self-hosting/production",
+                  "ko/self-hosting/upgrading"
+                ]
+              }
             ]
           }
         ]

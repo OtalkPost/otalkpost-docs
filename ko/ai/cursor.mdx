@@ -1,0 +1,58 @@
+---
+title: "Cursor"
+description: "TryPost를 Cursor에 연결해 에디터에서 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/cursor.svg"
+---
+
+[Cursor](https://cursor.com)는 AI 기능을 제공하는 코드 에디터입니다. TryPost MCP 서버에 연결하면 에디터에서 바로 소셜 미디어 게시 일정을 관리할 수 있습니다.
+
+## 준비 사항
+
+- Cursor 1.0 이상(이전 버전은 원격 MCP 서버의 OAuth 인증을 지원하지 않음)
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="MCP 설정 파일 만들기">
+    프로젝트 루트에 `.cursor/mcp.json` 파일을 만들거나 편집합니다.
+
+    ```json
+    {
+      "mcpServers": {
+        "trypost": {
+          "url": "https://app.trypost.it/mcp/trypost"
+        }
+      }
+    }
+    ```
+
+    Cursor가 URL에서 OAuth 설정을 찾고 동적으로 등록하므로 `Authorization` 헤더는 필요하지 않습니다.
+  </Step>
+  <Step title="브라우저에서 로그인">
+    Cursor에서 MCP 설정 또는 AI 채팅을 열고 **trypost** 옆의 **Connect**를 클릭합니다. Cursor가 브라우저에서 TryPost 로그인 화면을 엽니다. 로그인하고 **워크스페이스:** 항목에서 연결할 워크스페이스를 고른 뒤 **승인**을 클릭하고 Cursor로 돌아옵니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="연결 확인">
+    AI 채팅 패널을 열고 다음과 같이 요청합니다.
+
+    ```
+    List all my TryPost social accounts
+    ```
+  </Step>
+</Steps>
+
+## 프롬프트 예시
+
+Cursor의 AI 채팅이나 인라인 편집에서 TryPost에 다음과 같이 요청할 수 있습니다.
+
+```
+Create a new post for all my connected accounts
+```
+
+```
+Show me all my signatures
+```
+
+```
+What workspace am I connected to?
+```

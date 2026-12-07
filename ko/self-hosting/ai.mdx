@@ -1,0 +1,68 @@
+---
+title: AI 제공업체
+description: 셀프 호스팅 TryPost에서 AI 텍스트 제공업체를 설정하세요
+icon: "microchip-ai"
+---
+
+# AI 제공업체
+
+TryPost의 AI 기능은 Laravel 공식 AI SDK인 [Laravel AI](https://laravel.com/docs/13.x/ai-sdk)([GitHub](https://github.com/laravel/ai))를 사용합니다. 이 페이지에 나오는 제공업체와 모델은 모두 이 패키지가 지원합니다. TryPost는 별도 제공업체 연동을 추가하지 않습니다.
+
+TryPost는 **텍스트 처리**에만 SDK를 씁니다.
+
+- 편집기의 **AI 어시스턴트**에서 **생성**, **다르게 표현**, **줄이기**, **늘리기**, **더 캐주얼하게**, **더 격식 있게**
+- **만들기** > **아이디어**에서 **아이디어 생성**
+- 이미지 대체 텍스트 작성
+- **Repurpose**에서 캡션 다듬기
+
+웹 앱에서 AI를 쓸 수 있습니다. REST API와 MCP 서버에는 AI 엔드포인트나 도구가 없습니다. TryPost는 크레딧을 차감하거나 호출 횟수를 제한하지 않습니다. 사용 요금은 제공업체가 직접 청구합니다. 새 글은 요청한 사용자의 언어로 작성합니다. 글을 줄이거나 표현과 말투를 바꿀 때는 원문 언어를 유지합니다.
+
+```env
+AI_TEXT_PROVIDER=openai
+OPENAI_API_KEY=sk-...
+```
+
+| 변수 | 설명 |
+|----------|-------------|
+| `AI_TEXT_PROVIDER` | `openai` (기본값), `anthropic`, `gemini`, `azure`, `bedrock`, `groq`, `xai`, `deepseek`, `mistral`, `ollama`, `openrouter`, `openai-compatible` 중 하나를 설정하세요. |
+| 제공업체 API 키 | 제공업체별로 각자의 환경 변수를 읽습니다. `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `AZURE_OPENAI_API_KEY`, `XAI_API_KEY`, `DEEPSEEK_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_COMPATIBLE_API_KEY`가 해당합니다. Ollama는 `OLLAMA_URL`(기본값 `http://localhost:11434`)과 `OLLAMA_API_KEY`를 읽습니다. Bedrock은 `AWS_BEDROCK_REGION`과 함께 `AWS_BEARER_TOKEN_BEDROCK` 또는 AWS 자격 증명(`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`)을 읽습니다. `openai-compatible`은 `OPENAI_COMPATIBLE_URL`과 아래에 나오는 모델 지정이 필요합니다. |
+| Azure OpenAI | Azure는 `AZURE_OPENAI_API_KEY`와 **`AZURE_OPENAI_URL`**을 읽습니다. `AZURE_OPENAI_URL`에는 `https://<resource>.openai.azure.com` 같은 리소스 엔드포인트를 입력하세요. 기본값은 없습니다. `AZURE_OPENAI_API_VERSION`의 기본값은 `2025-04-01-preview`입니다. `AZURE_OPENAI_DEPLOYMENT`의 기본값은 `gpt-4o`이므로 다른 이름으로 배포했다면 이 변수를 설정하세요. |
+| 기본 URL 변경 | `OPENAI_URL`, `ANTHROPIC_URL`, `GEMINI_URL`을 설정하면 각 제공업체의 요청을 프록시나 게이트웨이로 보냅니다. 제공업체의 API에 직접 연결하려면 설정하지 마세요. |
+
+<Warning>
+  **선택한 제공업체의 키 변수를 설정해야 AI 버튼을 쓸 수 있습니다.** 제공업체가 키 없이 응답할 수 있어도 TryPost는 키 변수에 값이 있는지 확인합니다. Ollama는 `OLLAMA_API_KEY`에 임의의 값을 넣으세요. Bedrock은 `AWS_BEARER_TOKEN_BEDROCK`을 설정하세요. `openai-compatible`은 `OPENAI_COMPATIBLE_API_KEY`를 설정하세요. 엔드포인트가 키를 검사하지 않으면 임의의 값을 넣어도 됩니다.
+</Warning>
+
+## 모델 지정
+
+각 제공업체에 기본 텍스트 모델이 있으므로 `AI_TEXT_PROVIDER`와 키를 설정하면 바로 시작할 수 있습니다. 특정 모델을 쓰려면 해당 변수를 설정하세요.
+
+| 제공업체 | 모델 변수 |
+|----------|----------------|
+| `openai` | `OPENAI_TEXT_MODEL` |
+| `anthropic` | `ANTHROPIC_TEXT_MODEL` |
+| `gemini` | `GEMINI_TEXT_MODEL` |
+| `azure` | `AZURE_OPENAI_DEPLOYMENT` (기본값 `gpt-4o`) |
+| `bedrock` | `AWS_BEDROCK_TEXT_MODEL` |
+| `groq` | `GROQ_TEXT_MODEL` |
+| `xai` | `XAI_TEXT_MODEL` |
+| `deepseek` | `DEEPSEEK_TEXT_MODEL` |
+| `mistral` | `MISTRAL_TEXT_MODEL` |
+| `ollama` | `OLLAMA_TEXT_MODEL` |
+| `openrouter` | `OPENROUTER_TEXT_MODEL` |
+| `openai-compatible` | `OPENAI_COMPATIBLE_TEXT_MODEL` **(필수)** |
+
+```env
+OPENAI_TEXT_MODEL=gpt-5.4
+OPENROUTER_TEXT_MODEL=anthropic/claude-haiku-4.5
+ANTHROPIC_TEXT_MODEL=claude-sonnet-5
+GEMINI_TEXT_MODEL=gemini-3.6-flash
+```
+
+대부분 변수는 생략할 수 있습니다. 생략하면 제공업체의 기본 모델을 씁니다. `azure`에서는 Azure Portal에서 만든 **배포 이름**(`AZURE_OPENAI_DEPLOYMENT`)으로 모델을 지정합니다. `openai-compatible`의 엔드포인트에는 공통 기본 모델이 없으므로 `OPENAI_COMPATIBLE_TEXT_MODEL`이 **필수**입니다.
+
+<Warning>
+  **OpenRouter는 크레딧을 미리 확인합니다.** OpenRouter는 텍스트를 생성하기 전에 요청이 사용할 수 있는 *최대* 토큰 수를 기준으로 잔액을 확인합니다. 잔액이 부족하면 저렴한 모델에 짧은 프롬프트를 보내도 `402 insufficient credits` 오류가 날 수 있습니다. 보통 몇 달러를 충전하면 해결됩니다. [OpenRouter 한도 문서](https://openrouter.ai/docs/api-reference/limits)를 참고하세요.
+
+  사용 가능한 모델, 가격, 라우팅 등 OpenRouter의 세부 동작은 [OpenRouter 문서](https://openrouter.ai/docs)에서 확인하세요. TryPost는 프롬프트를 그대로 전달합니다.
+</Warning>

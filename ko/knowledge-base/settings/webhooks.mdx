@@ -1,0 +1,214 @@
+---
+title: "Webhooks"
+description: "게시물 생성, 예약, 발행, 실패, 삭제, 네트워크에서의 삭제를 서명한 HTTP 알림으로 받습니다."
+icon: "webhook"
+---
+
+웹훅은 워크스페이스에서 선택한 게시물 이벤트가 발생할 때 지정한 URL에 서명한 JSON `POST` 요청을 보냅니다. CRM을 동기화하거나, 내부 작업을 실행하거나, 다른 시스템에 TryPost의 변경 사항을 반영할 수 있습니다.
+
+계정 소유자와 워크스페이스 관리자만 웹훅을 관리할 수 있습니다. **설정 → 웹훅**을 선택하면 **Webhooks** 화면이 열립니다.
+
+## 웹훅 만들기
+
+<Steps>
+  <Step title="웹훅 생성 화면 열기">
+    **설정 → 웹훅**에서 **웹훅 만들기**를 클릭하세요.
+  </Step>
+  <Step title="엔드포인트 URL 입력">
+    **Endpoint URL**에 공개 `http://` 또는 `https://` URL을 입력하세요. 길이는 최대 255자입니다. 비공개 주소, 루프백 주소, 링크 로컬 주소에는 **이 endpoint는 허용되지 않습니다.** 오류가 표시됩니다.
+  </Step>
+  <Step title="이벤트 선택">
+    **이벤트**에서 하나 이상 고르세요. 와일드카드는 지원하지 않습니다.
+  </Step>
+  <Step title="서명 비밀 키 복사">
+    웹훅 페이지가 열립니다. 전송한 요청을 검증하려면 **서명 시크릿**을 복사해 보관하세요. 언제든 다시 표시해 복사하거나 새 키로 교체할 수 있습니다.
+  </Step>
+</Steps>
+
+새 웹훅은 **사용 중** 상태로 시작합니다. 웹훅을 만들거나 수정하는 것만으로는 요청을 보내지 않습니다. 동작을 확인하려면 **테스트 이벤트 보내기**를 사용하세요. 웹훅 수에는 제한이 없습니다.
+
+## 이벤트
+
+| 이벤트 | 화면의 이름 | 전송 시점 | `data` |
+|-------|----------------|---------------|--------|
+| `post.created` | **게시물 생성됨** | 새 게시물을 만듭니다. | [게시물 페이로드](#post-payload) |
+| `post.scheduled` | **게시물 예약됨** | 기존 게시물이 예약 상태로 바뀝니다. | 게시물 페이로드 |
+| `post.unscheduled` | **예약 취소됨** | 예약 게시물이 임시 저장이나 승인 대기 상태로 돌아갑니다. | 게시물 페이로드 |
+| `post.published` | **게시물 게시됨** | 채널에 게시물을 발행했습니다. | 게시물 페이로드 |
+| `post.deleted_on_network` | **네트워크에서 게시물 삭제됨** | 발행한 게시물을 네트워크에서 삭제했습니다. | `publish_status: deleted`가 포함된 게시물 페이로드 |
+| `post.restored` | **게시물이 네트워크에 복귀함** | 삭제 상태로 표시한 게시물이 네트워크에 다시 나타났습니다. | `publish_status: published`가 포함된 게시물 페이로드 |
+| `post.failed` | **게시 실패** | 게시물을 발행하지 못했습니다. | 게시물 페이로드 |
+| `post.deleted` | **게시물 삭제됨** | 게시물을 삭제했습니다. | `{ "id", "workspace_id" }`만 포함 |
+
+상태 이벤트는 상태가 바뀔 때 전송합니다. 게시물을 만들면서 바로 예약하거나 대기열에 넣으면 `status`가 `scheduled`인 `post.created`를 보냅니다. 문구, 미디어, 라벨, 예약 시각처럼 상태에 영향이 없는 항목을 수정하면 전송하지 않습니다.
+
+TryPost는 Facebook, Instagram, Threads, YouTube, X, Bluesky, Mastodon, Pinterest에서 발행한 게시물의 지표를 다음에 수집할 때 네트워크에서 삭제했는지 확인합니다. 지표는 게시 후 30일 동안만 수집합니다. Mastodon은 31일이며 X는 게시 후 2일, 3일, 7일, 14일, 28일에 읽습니다. 그 뒤에 삭제한 게시물은 **게시됨** 상태를 유지하며 이벤트도 보내지 않습니다. 게시물의 `status: published`와 `platform_url`은 그대로 유지합니다. 나중에 네트워크에서 해당 게시물이 다시 나타나면 `post.restored`를 보냅니다. `post.published`는 다시 보내지 않습니다. 네트워크에서 가져온 게시물에는 두 삭제 및 복원 이벤트를 보내지 않습니다.
+
+발행 중인 게시물에는 이벤트를 보내지 않습니다. 메모, 승인, 채널 변경, 멤버 변경에 관한 이벤트도 없습니다. [채널 연결 해제](/ko/knowledge-base/channels/disconnecting) 또는 [워크스페이스 삭제](/ko/knowledge-base/settings/workspaces#delete-a-workspace)로 게시물을 삭제하면 `post.deleted`를 보내지 않습니다.
+
+## 웹훅 받기
+
+웹훅은 JSON 본문이 있는 `POST` 요청입니다. 요청을 받았으면 바로 `2xx` 상태로 응답하세요. 리디렉션을 따라가지 않으므로 `3xx`는 실패로 처리합니다. TryPost는 응답을 최대 10초까지 기다립니다.
+
+### 헤더
+
+| 헤더 | 값 |
+|--------|-------|
+| `Content-Type` | `application/json` |
+| `X-Webhook-Signature` | 원본 요청 본문을 서명 비밀 키로 HMAC-SHA256 처리한 뒤 16진수로 인코딩한 값 |
+| `User-Agent` | `TryPost.it/1.0 (+https://trypost.it)` |
+
+### 메시지 구조
+
+테스트 이벤트를 포함한 모든 요청은 같은 구조를 사용합니다.
+
+```json
+{
+  "id": "9f1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c",
+  "type": "post.published",
+  "data": {},
+  "created_at": "2026-10-08T15:04:05+00:00"
+}
+```
+
+| 필드 | 설명 |
+|-------|-------------|
+| `id` | 전송 ID입니다. 같은 요청을 재시도하면 유지하고 [재전송](#deliveries-and-replay)하면 새로 발급합니다. 중복을 제거할 때 쓰세요. |
+| `type` | 이벤트 이름입니다. 테스트 이벤트는 `webhook.test`입니다. |
+| `data` | 이벤트 페이로드입니다. `webhook.test`는 빈 객체입니다. |
+| `created_at` | 이번 전송을 시도한 ISO 8601 시각입니다. 재시도할 때마다 시각과 서명이 바뀝니다. |
+
+### 서명 검증
+
+서명 비밀 키로 **원본 본문의 바이트**를 HMAC-SHA256 처리하세요. 결과의 16진수 문자열과 `X-Webhook-Signature`를 상수 시간 비교로 비교하세요. 파싱한 JSON을 다시 직렬화하면 안 됩니다.
+
+<CodeGroup>
+
+```javascript Node.js
+import crypto from 'node:crypto';
+
+const expected = crypto
+  .createHmac('sha256', process.env.TRYPOST_WEBHOOK_SECRET)
+  .update(rawBody)
+  .digest('hex');
+
+const received = Buffer.from(req.headers['x-webhook-signature'] ?? '', 'utf8');
+const expectedBuf = Buffer.from(expected, 'utf8');
+const valid = received.length === expectedBuf.length
+  && crypto.timingSafeEqual(expectedBuf, received);
+```
+
+```php PHP
+$expected = hash_hmac('sha256', $rawBody, $secret);
+$valid = hash_equals($expected, (string) $request->header('X-Webhook-Signature'));
+```
+
+```python Python
+import hmac
+import hashlib
+
+expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+valid = hmac.compare_digest(expected, signature_header)
+```
+
+</CodeGroup>
+
+<Warning>
+  애플리케이션 코드보다 먼저 JSON을 파싱하는 프레임워크는 원본 본문을 버리는 경우가 많습니다. Express의 `express.raw({ type: 'application/json' })` 같은 방법으로 파싱하지 않은 본문을 먼저 읽고, 서명을 검증한 다음 파싱하세요.
+</Warning>
+
+## 게시물 페이로드 {#post-payload}
+
+`post.deleted`를 제외한 모든 이벤트의 `data`에는 이벤트 발생 시점의 게시물이 들어갑니다.
+
+| 필드 | 설명 |
+|-------|-------------|
+| `id` | 게시물 ID |
+| `workspace_id` | 워크스페이스 ID |
+| `user_id` | 작성자의 사용자 ID 또는 `null` |
+| `status` | `draft`, `pending_approval`, `scheduled`, `publishing`, `published`, `failed` 중 하나 |
+| `created_via` | `web`, `api`, `mcp`, `repurpose`, `null` 중 하나 |
+| `content` | 게시물 본문. 편집기에서 입력한 HTML이 들어갈 수 있으며 비어 있을 수도 있습니다. |
+| `scheduled_at`, `published_at`, `created_at`, `updated_at` | ISO 8601 또는 `null`. `published_at`은 네트워크에서 게시한 시각입니다. `updated_at`은 게시물 내용을 수정할 때만 바뀌며 발행할 때는 바뀌지 않습니다. |
+| `author` | `{ id, name }` 또는 `null` |
+| `workspace` | `{ id, name }` |
+| `labels` | `{ id, name, color }[]` |
+| `media` | [미디어](#media) 참고 |
+| `publish_status` | 네트워크의 게시 상태. `pending`, `publishing`, `retrying`, `pending_review`, `published`, `failed`, `rejected`, `deleted`(발행 후 네트워크에서 삭제) 중 하나입니다. |
+| `social_account_id` | 채널 ID |
+| `platform` | 예를 들어 `linkedin`, `x`, `instagram-facebook` |
+| `content_type` | 예를 들어 `linkedin_post`, `instagram_reel` |
+| `platform_post_id` | 네트워크의 게시물 ID 또는 `null` |
+| `platform_url` | 게시물의 네트워크 링크 또는 `null`. 네트워크에서 게시물을 삭제해도 유지합니다. |
+| `error_message` | 발행에 실패한 이유 또는 `null` |
+| `display_name`, `display_username`, `display_avatar` | 게시물을 저장할 당시 채널의 표시 이름, 사용자 이름, 아바타 |
+| `meta` | 네트워크별 게시물 설정. [게시 가이드](/ko/api-reference/guides/posting)를 참고하세요. |
+| `social_account` | `{ id, platform, display_name, username, status }` 또는 `null`. 토큰은 포함하지 않습니다. |
+
+### 미디어 {#media}
+
+| 필드 | 설명 |
+|-------|-------------|
+| `id` | 미디어 ID |
+| `path` | 저장 경로. 예를 들어 `medias/{uuid}.jpg` |
+| `url` | 공개 파일 URL |
+| `type` | `image`, `video`, `document`, `null` 중 하나 |
+| `mime_type` | MIME 유형 |
+| `original_filename` | 업로드하거나 가져올 때의 파일 이름 |
+| `source` | `ai`, `unsplash`, `giphy`, `google_drive`, `google_photos`, `canva` 중 하나. 직접 업로드한 파일은 `null`입니다. |
+| `source_meta` | 소스의 추가 정보 또는 `null` |
+| `meta` | `alt_text`, 가로와 세로 크기 같은 파일 메타데이터 |
+
+## 테스트 이벤트
+
+웹훅 페이지에서 작업 메뉴를 열고 **테스트 이벤트 보내기**를 클릭하세요. TryPost가 서명한 `webhook.test` 요청을 보내고 최대 5초까지 기다립니다. 엔드포인트가 `2xx`로 응답해야 합니다. 다른 응답을 받거나 연결하지 못하면 **endpoint에 연결할 수 없습니다.**, **endpoint가 HTTP 500를 반환했습니다.** 같은 오류를 표시합니다.
+
+웹훅이 비활성 상태거나 일시 중지 상태여도 테스트할 수 있습니다. 테스트 이벤트는 **전송 기록**에 추가하지 않으며 웹훅 상태에 영향을 주지 않습니다.
+
+## 상태, 재시도, 일시 중지
+
+| 상태 | 뜻 |
+|--------|---------|
+| **사용 중** | 구독한 이벤트를 전송합니다. |
+| **사용 안 함** | **Endpoint 사용 안 함**으로 웹훅을 껐습니다. 이벤트를 건너뜁니다. |
+| **일시정지됨** | 전송에 5건 연속 실패해 TryPost가 일시 중지했습니다. 이벤트를 건너뜁니다. |
+
+요청에 실패하면 60초 간격으로 최대 3회 전송을 시도합니다. 세 번 모두 실패하면 전송 실패 1건으로 집계합니다. 전송에 성공하면 연속 실패 횟수를 초기화합니다. 전송이 5건 연속 실패하면 웹훅을 **일시정지됨**으로 바꾸고 계정 소유자에게 해당 웹훅의 링크를 이메일로 보냅니다. 이 메일은 [알림](/ko/knowledge-base/settings/notifications)에서 끌 수 없습니다.
+
+엔드포인트를 수정한 뒤 **Endpoint 사용**을 클릭해 재개하세요. 비활성 또는 일시 중지 상태였던 동안 발생한 이벤트는 나중에 보내지 않습니다.
+
+## 전송 기록과 재전송 {#deliveries-and-replay}
+
+웹훅 페이지의 **전송 기록**에서 최신 요청부터 확인할 수 있습니다. 이벤트, **HTTP 상태**, **시도**, 엔드포인트의 **응답** 앞부분 2,000자, **메시지 페이로드**를 표시합니다. 새 요청은 실시간으로 나타납니다.
+
+**다시 보내기**를 클릭하면 기존 `data`와 새 메시지 `id`로 다시 전송하고 **전송 기록**에 새 행을 추가합니다. 게시물이 채널 하나에 속하도록 바뀌기 전의 기록은 원래의 `platforms` 페이로드로 재전송합니다. 웹훅이 비활성 또는 일시 중지 상태여도 재전송할 수 있습니다. 재전송에 성공해도 웹훅을 다시 활성화하지 않습니다.
+
+전송 기록은 7일 동안 보관합니다.
+
+## 웹훅 관리
+
+웹훅의 작업 메뉴에서 다음 항목을 선택할 수 있습니다.
+
+- **Endpoint 편집**으로 URL과 이벤트를 변경합니다.
+- **Endpoint 사용** 또는 **Endpoint 사용 안 함**으로 전송을 켜거나 끕니다.
+- **서명 시크릿 교체**로 새 서명 비밀 키를 만듭니다. 기존 키는 즉시 작동을 멈춥니다. 대기 중인 재시도에도 적용하므로 엔드포인트를 먼저 업데이트하세요.
+- **테스트 이벤트 보내기**로 테스트 이벤트를 보냅니다.
+- **삭제**를 클릭하고 확인하면 전송을 중지하고 웹훅 기록을 삭제합니다.
+
+<Note>
+  TryPost를 직접 호스팅하나요? Horizon의 `webhooks` 대기열에서 웹훅을 전송합니다. 전송 목록을 실시간으로 보려면 Reverb가 필요합니다. `TRYPOST_USER_AGENT`로 `User-Agent`를 바꿀 수 있습니다. 비공개 엔드포인트를 허용하려면 `TRYPOST_ALLOW_PRIVATE_NETWORK=true`를 설정하세요. [설정](/ko/self-hosting/configuration#advanced)과 [프로덕션](/ko/self-hosting/production)을 참고하세요.
+</Note>
+
+## API와 MCP
+
+| 작업 | REST | MCP |
+|------|------|-----|
+| 목록 | [웹훅 목록](/ko/api-reference/webhooks/list-webhooks) | `list-webhooks-tool` |
+| 생성 | [웹훅 만들기](/ko/api-reference/webhooks/create-webhook) | `create-webhook-tool` |
+| 비밀 키를 포함한 조회 | [웹훅 조회](/ko/api-reference/webhooks/get-webhook) | `get-webhook-tool` |
+| 수정 | [웹훅 수정](/ko/api-reference/webhooks/update-webhook) | `update-webhook-tool` |
+| 삭제 | [웹훅 삭제](/ko/api-reference/webhooks/delete-webhook) | `delete-webhook-tool` |
+| 테스트 전송 | [웹훅 테스트 전송](/ko/api-reference/webhooks/send-webhook-test) | `send-webhook-test-tool` |
+| 비밀 키 교체 | [웹훅 비밀 키 교체](/ko/api-reference/webhooks/rotate-webhook-secret) | `rotate-webhook-secret-tool` |
+| 전송 목록 | [웹훅 기록 목록](/ko/api-reference/webhooks/list-webhook-logs) | `list-webhook-logs-tool` |
+| 재전송 | [웹훅 기록 재전송](/ko/api-reference/webhooks/replay-webhook-log) | `replay-webhook-log-tool` |

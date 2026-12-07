@@ -1,0 +1,65 @@
+---
+title: Bluesky
+description: Bluesky 계정을 TryPost에 연결합니다
+icon: "cloud"
+---
+
+# Bluesky
+
+TryPost에서 Bluesky에 게시물과 스레드를 올릴 수 있습니다.
+
+## 계정을 연결합니다
+
+1. 사이드바에서 **채널**을 열고 **채널 연결**을 클릭합니다. **새로 만들기** 메뉴에서 **새 채널 연결**을 선택해도 됩니다.
+2. **Bluesky**를 선택하고 **Bluesky 연결**을 클릭합니다.
+3. **Bluesky 연결** 양식에 **핸들 또는 이메일**과 **앱 비밀번호**를 입력한 뒤 **Bluesky 연결**을 클릭합니다.
+4. 확인 화면에서 계정을 확인하고 **연결 완료**를 클릭합니다.
+
+TryPost가 새 채널의 **게시** 페이지를 열고 주당 게시 횟수를 묻습니다. 전체 연결 과정은 [채널 연결](/ko/knowledge-base/channels/connecting)을 참고하세요.
+
+<Note>
+  Bluesky 이메일을 인증하지 않으면 **연결할 수 없습니다** 화면에 "Bluesky 설정에서 이메일을 인증한 후 계정을 다시 연결하세요. TryPost에서 동영상을 게시하려면 이메일 인증이 필요합니다."가 표시됩니다. 연결 이후 이메일 인증이 해제되면 동영상 게시에 실패하며 "Confirm your email in Bluesky settings, then try publishing again."이 표시됩니다.
+</Note>
+
+<Note>
+  Bluesky는 OAuth를 쓰지 않습니다. Bluesky 설정에서 [앱 비밀번호](https://bsky.app/settings/app-passwords)를 만들어 사용하세요. 계정 비밀번호는 입력하지 마세요.
+</Note>
+
+## 지원 콘텐츠 유형
+
+| 유형 | `content_type` | 설명 |
+|------|----------------|-------------|
+| **게시물** | `bluesky_post` | 텍스트에 이미지 최대 4장 또는 동영상 1개 첨부 가능 |
+
+## 미디어 제한
+
+| `content_type` | 이미지 | 동영상 | 길이 | 형식 |
+|----------------|-------|-------|----------|--------|
+| `bluesky_post` | 10 MB | 300 MB | 10분 | 이미지 JPEG/PNG/GIF/WebP. 동영상 MP4 또는 MOV |
+
+동영상 용량 300 MB는 렉시콘에 명시된 십진수 값인 300,000,000바이트입니다. Bluesky의 이미지 블롭 한도는 2 MB(2,000,000바이트)입니다. TryPost는 게시할 때 GIF를 제외한 이미지를 이 한도 아래로 다시 인코딩하므로 원본은 10 MB까지만 확인하면 됩니다. GIF는 2 MB를 넘으면 게시에 실패합니다. 공식 사양은 [`app.bsky.embed.video`](https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/embed/video.json)와 [`app.bsky.embed.images`](https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/embed/images.json)를 참고하세요. Bluesky는 [2026년 8월 26일에 10분 한도를 발표했습니다](https://techcrunch.com/2026/08/26/bluesky-now-lets-you-upload-10-minute-long-videos/). 전체 제한은 [미디어](/ko/knowledge-base/media#bluesky)에서 확인할 수 있습니다.
+
+## 텍스트와 게시 옵션
+
+- 게시물당 **300자**까지 입력할 수 있습니다. TryPost는 코드 포인트를 세므로 이모지 한 개를 한 자로 셉니다.
+- **스레드**는 **스레드 시작**을 클릭해 답글을 최대 **24개** 추가합니다. 답글마다 텍스트와 미디어를 최대 4개 넣을 수 있습니다. 제한은 게시물과 같습니다.
+- **링크 미리보기**는 첫 번째 링크에 붙습니다. 카드에서 **링크 미리보기 제거**(×)를 누르면 삭제합니다. API에서는 `meta.link_preview: false`를 보냅니다.
+- **대체 텍스트**는 이미지나 동영상마다 최대 2,000자입니다.
+
+## Insights {#인사이트}
+
+[Insights](/ko/knowledge-base/insights/overview)에서 Bluesky 게시물과 팔로워 통계를 확인할 수 있습니다. Bluesky에서 게시물을 삭제하면 TryPost가 다음에 지표를 읽을 때 [삭제됨](/ko/knowledge-base/publish/overview#posts-deleted-on-the-network)으로 표시합니다.
+
+## 셀프 호스팅 설정
+
+Bluesky는 별도 API 자격 증명 없이 셀프 호스팅에서 바로 연결할 수 있습니다.
+
+<Accordion title="Bluesky 추가 설정">
+  기본 PDS인 `https://bsky.social`에 연결합니다. 연결 양식에는 서버를 바꿀 필드가 없습니다. 모든 Bluesky 연결에 다른 PDS를 쓰려면 다음 값을 설정합니다.
+
+  ```env
+  BLUESKY_DEFAULT_SERVICE=https://bsky.social
+  ```
+
+  `BLUESKY_ENABLED=false`로 Bluesky를 숨길 수 있습니다.
+</Accordion>

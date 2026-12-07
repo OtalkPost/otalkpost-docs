@@ -1,0 +1,80 @@
+---
+title: "ChatGPT"
+description: "TryPost를 ChatGPT에 연결해 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/chatgpt.svg"
+---
+
+[ChatGPT](https://chatgpt.com)에서 TryPost 앱을 연결하면 채팅에서 자연어로 소셜 미디어 게시 일정을 관리할 수 있습니다. 앱을 열고 **Connect**를 클릭한 뒤 TryPost에 로그인하면 됩니다.
+
+## 준비 사항
+
+- [ChatGPT](https://chatgpt.com) 계정
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="연결 대화 상자 열기">
+    TryPost에서 **설정 → MCP**를 열고 **앱 연결** 탭에서 **ChatGPT 연결**을 클릭합니다. **TryPost를 ChatGPT에 연결** 대화 상자가 열립니다.
+  </Step>
+  <Step title="ChatGPT에서 TryPost 열기">
+    **ChatGPT 열기**를 클릭합니다. ChatGPT에서 TryPost 앱이 열리면 **Connect**를 클릭합니다.
+  </Step>
+  <Step title="로그인하고 워크스페이스 선택">
+    로그인 화면이 열리면 TryPost에 로그인합니다. **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭합니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+
+    TryPost의 대화 상자에 “AI 연결을 기다리는 중…”가 표시됩니다. 연결을 마치면 대화 상자가 닫히고 **연결된 앱**에 ChatGPT가 나타납니다.
+  </Step>
+  <Step title="대화에서 TryPost 사용">
+    ChatGPT에서 새 대화를 시작하고 다음과 같이 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+
+    ChatGPT가 TryPost 도구를 호출해 게시물을 가져옵니다.
+  </Step>
+</Steps>
+
+ChatGPT 연결을 해제하려면 [연결된 앱](/ko/knowledge-base/settings/mcp#connected-apps)을 참고하세요.
+
+<Accordion title="셀프 호스팅 인스턴스를 개발자 모드 앱으로 추가하기">
+  ChatGPT의 TryPost 앱은 TryPost Cloud에 연결합니다. 직접 호스팅하는 인스턴스를 연결하려면 개발자 모드 앱으로 추가합니다. 이 기능은 ChatGPT **Pro, Plus, Business, Enterprise 또는 Education** 계정에서 **웹**으로 사용할 수 있습니다. Free에서는 [개발자 모드](https://developers.openai.com/api/docs/guides/developer-mode)를 지원하지 않으며, 모바일에서는 동작을 보장하지 않습니다.
+
+  ChatGPT는 OpenAI 인프라에서 원격 HTTPS MCP 서버로 연결합니다. 외부 인터넷에서 HTTPS로 인스턴스에 접속할 수 있어야 합니다. 로컬 `stdio` MCP 서버는 지원하지 않습니다.
+
+  1. 웹에서 ChatGPT를 열고 **Settings → Security and login**에서 **Developer mode**를 켭니다. 해당 옵션이 없으면 **Settings → Apps → Advanced settings**를 확인합니다. Business, Enterprise, Education 워크스페이스에서는 관리자가 먼저 개발자 모드를 허용해야 할 수 있습니다.
+  2. [커넥터 추가 화면](https://chatgpt.com/plugins#settings/Connectors?create-connector=true&redirectAfter=%2Fplugins)을 열거나 **Settings → Plugins** 또는 **Settings → Apps**에서 **+**를 클릭하고 다음과 같이 입력합니다.
+
+     | 항목 | 값 |
+     |-------|-------|
+     | **Name** | `TryPost` |
+     | **Description** | `Schedule and publish social posts with TryPost` |
+     | **MCP server URL** | `{APP_URL}/mcp/trypost` |
+
+     인증 방식으로 **OAuth**를 선택합니다. Client ID와 Secret 항목이 보이면 비워 둡니다. TryPost는 동적 클라이언트 등록을 지원하므로 ChatGPT는 URL에서 OAuth 설정을 찾습니다.
+  3. 연결을 만듭니다. ChatGPT가 로그인 없이 연결을 만들기도 합니다. 이 경우 대화에서 TryPost를 처음 쓰거나 로그인이 만료되면 로그인을 요청합니다. **워크스페이스:** 항목에서 워크스페이스를 고르고 **승인**을 클릭합니다.
+  4. 새 대화에서 입력창의 **+** 메뉴를 열고 **Developer mode**를 선택한 뒤, 해당 대화에서 **TryPost** 앱을 켭니다.
+
+  개발자 모드에서는 기본적으로 작성, 수정, 게시, 삭제 작업을 실행하기 전에 확인을 요청합니다. 읽기 전용으로 표시된 도구는 바로 실행합니다. TryPost를 업그레이드하면 **Settings → Plugins** 또는 **Apps**에서 앱을 열고 **Refresh**를 클릭한 뒤 새 대화를 시작합니다. 그러면 ChatGPT가 최신 도구를 불러옵니다.
+
+  직접 호스팅하는 인스턴스를 ChatGPT 앱 디렉터리에 등록하려면 `OPENAI_APPS_CHALLENGE`가 필요합니다. [설정](/ko/self-hosting/configuration)을 참고하세요.
+</Accordion>
+
+## 프롬프트 예시
+
+```
+Show me all my connected social media accounts
+```
+
+```
+Create a draft LinkedIn post for tomorrow at 9am New York time
+```
+
+```
+What posts do I have scheduled for this week?
+```
+
+```
+Create a label called "Campaign" with color #f59e0b
+```

@@ -1,0 +1,106 @@
+---
+title: "Google Business Profile"
+description: "Google Business Profile 지점을 TryPost에 연결하고 게시물을 올립니다."
+icon: "google"
+---
+
+# Google Business Profile
+
+TryPost에서 Google Business Profile에 소식, 이벤트, 혜택을 올릴 수 있습니다. 게시물은 Google 검색과 지도에 있는 비즈니스 프로필에 표시됩니다. 연결한 채널 하나는 비즈니스 **지점** 하나에 해당합니다.
+
+## 계정을 연결합니다
+
+1. 사이드바에서 **채널**을 열고 **채널 연결**을 클릭합니다. **새로 만들기** 메뉴에서 **새 채널 연결**을 선택해도 됩니다.
+2. **Google Business Profile**을 선택하고 **Google Business Profile 연결**을 클릭합니다.
+3. 비즈니스를 관리하는 Google 계정으로 로그인하고 모든 권한을 허용합니다.
+4. **계정 연결** 또는 **계정 선택** 화면에서 연결할 지점을 선택하고 **연결 완료**를 클릭합니다. 각 카드에 **비즈니스 위치**가 표시됩니다.
+
+로그인한 계정이 관리하는 모든 비즈니스의 지점을 표시합니다. Google이 게시를 허용하지 않는 지점은 제외합니다. 지점이 없으면 *Google 비즈니스 프로필 위치를 찾을 수 없습니다. 먼저 비즈니스를 인증하세요.*가 표시됩니다. TryPost가 새 채널의 **게시** 페이지를 열고 주당 게시 횟수를 묻습니다. 전체 연결 과정은 [채널 연결](/ko/knowledge-base/channels/connecting)을 참고하세요.
+
+<Tip>
+  여러 Google 계정에서 지점을 관리한다면 확인 화면의 **계정 전환**을 클릭하세요. Google이 사용할 계정을 다시 묻습니다.
+</Tip>
+
+## 지원 콘텐츠 유형
+
+| 유형 | `content_type` | 설명 |
+|------|----------------|-------------|
+| **게시물** | `google_business_post` | 텍스트에 이미지 첨부 가능. 검색과 지도에 있는 비즈니스 프로필에 표시 |
+
+## 미디어 제한
+
+| `content_type` | 이미지 | 동영상 | 형식 |
+|----------------|-------|-------|--------|
+| `google_business_post` | 1장, 10 MB | — | JPEG/PNG/WebP. 최소 250 × 250 px. GIF와 PDF 미지원 |
+
+TryPost는 이미지를 너비 최대 2048 px, 5 MB 미만의 JPEG로 변환해 전송합니다. **미디어 편집**에서 4:3, 1:1 비율로 자를 수 있습니다. 전체 제한은 [미디어](/ko/knowledge-base/media#google-business-profile)에서 확인할 수 있습니다.
+
+## 게시물 유형과 옵션
+
+텍스트는 최대 **1,500자**까지 입력할 수 있으며 일반 텍스트로 전송합니다. 텍스트와 이미지는 각각 선택 사항입니다.
+
+**게시물 유형**은 `meta.topic_type`으로 지정합니다.
+
+| 게시물 유형 | `topic_type` | 입력 항목 |
+|-----------|--------------|---------------|
+| **새로운 소식**(기본값) | `STANDARD` | 비즈니스 소식과 업데이트. 추가 항목 없음 |
+| **이벤트** | `EVENT` | **이벤트 제목**(최대 58자), **시작**과 **종료** 날짜 필수. 지점의 현지 시간으로 시작과 종료 시각을 입력할 수 있음 |
+| **오퍼** | `OFFER` | **오퍼 제목**(최대 58자), **시작**과 **종료** 날짜 필수. **쿠폰 코드**, **오퍼 링크**, **약관**(최대 5,000자) 선택. Google이 **View offer** 버튼을 추가 |
+
+API에서는 `meta.event`에 `title`, `start_date`, `end_date`(`YYYY-MM-DD`), `start_time`, `end_time`(`HH:MM`)을 넣고, `meta.offer`에 `coupon_code`, `redeem_online_url`, `terms_conditions`를 넣습니다. 종료일은 시작일과 같거나 그 이후여야 합니다. 같은 날에 끝나면 종료 시각은 시작 시각보다 늦어야 합니다.
+
+**버튼**은 `meta.call_to_action`으로 지정합니다. 오퍼 게시물에는 설정할 수 없습니다.
+
+| 버튼 | `action_type` | 링크 필요 |
+|--------|---------------|--------------|
+| **없음**(기본값) | `NONE` | — |
+| **예약** | `BOOK` | 필요 |
+| **온라인 주문** | `ORDER` | 필요 |
+| **구매** | `SHOP` | 필요 |
+| **자세히 알아보기** | `LEARN_MORE` | 필요 |
+| **가입** | `SIGN_UP` | 필요 |
+| **지금 전화** | `CALL` | Google이 지점 전화번호 사용 |
+
+**없음**과 **지금 전화**를 제외한 버튼에는 **버튼 링크**(`meta.call_to_action.url`, HTTP 또는 HTTPS, 최대 2,048자)가 필요합니다. 이벤트와 오퍼는 제목과 날짜를 입력해야 예약하거나 게시할 수 있습니다. 링크가 필요한 버튼을 고르면 링크도 입력해야 합니다.
+
+TryPost는 게시물을 작성한 사용자의 화면 언어를 Google에 전달합니다.
+
+## Google 검토
+
+Google은 공개하기 전에 모든 게시물을 검토합니다. 검토 중에는 **Google 검토 중**으로 표시됩니다. TryPost는 5분마다 확인하고 Google에서 공개하면 **게시됨**으로 표시합니다.
+
+- Google이 거부하면 *Google rejected this post in review. Edit the content or image and try again.* 오류가 표시됩니다. 거부한 게시물은 재시도할 수 없습니다. 복제한 뒤 내용이나 이미지를 수정하고 복제본을 예약하세요.
+- 24시간 뒤에도 Google이 확인하지 않으면 *Google never confirmed this post. Check your Business Profile and try again.* 오류가 표시됩니다.
+
+Google에 게시한 뒤에는 TryPost에서 Google 게시물을 편집하거나 삭제할 수 없습니다. TryPost에서 삭제해도 비즈니스 프로필에는 남습니다.
+
+## Insights {#인사이트}
+
+Google Business Profile은 [Insights](/ko/knowledge-base/insights/overview)에 표시하지 않으며 [Repurpose](/ko/knowledge-base/repurpose)의 게시 대상으로 지정할 수 없습니다.
+
+## OAuth 범위
+
+`https://www.googleapis.com/auth/userinfo.profile`, `https://www.googleapis.com/auth/userinfo.email`, `https://www.googleapis.com/auth/business.manage`
+
+TryPost에서 게시하려면 `business.manage` 범위가 필요합니다.
+
+## 셀프 호스팅 설정 {#self-hosting-setup}
+
+<Accordion title="Google Business Profile API 자격 증명을 설정합니다">
+  Google Business Profile에는 YouTube 및 Google 로그인과 별도의 OAuth 클라이언트를 씁니다. 민감한 `business.manage` 범위를 요청해도 YouTube 앱을 다시 검토받을 필요가 없습니다.
+
+  1. [Google Cloud Console](https://console.cloud.google.com/)에서 프로젝트를 만들거나 선택합니다.
+  2. Business Profile API의 접근 권한을 요청합니다. Google이 수동으로 승인하며 승인 전까지 API 할당량은 0입니다. 신청하기 전에 인증된 활성 비즈니스 프로필 등 Google의 최신 자격 요건을 확인합니다.
+  3. **My Business Account Management API**, **My Business Business Information API**, Google My Business API(v4)를 활성화합니다. Local Posts는 v4 API에서만 지원합니다.
+  4. 위 세 가지 범위로 OAuth 동의 화면을 구성합니다.
+  5. 리디렉션 URL을 `{APP_URL}/accounts/google-business/callback`으로 지정한 OAuth 2.0 자격 증명을 만듭니다.
+  6. `.env`에 다음 값을 추가합니다.
+
+  ```env
+  GOOGLE_BUSINESS_CLIENT_ID=your_client_id
+  GOOGLE_BUSINESS_CLIENT_SECRET=your_client_secret
+  GOOGLE_BUSINESS_CLIENT_REDIRECT="${APP_URL}/accounts/google-business/callback"
+  ```
+
+  `GOOGLE_BUSINESS_ENABLED=false`로 Google Business Profile을 숨길 수 있습니다. 게시물이 **Google 검토 중** 상태에서 넘어가려면 스케줄러가 실행 중이어야 합니다. [운영 환경 설정](/ko/self-hosting/production#scheduled-tasks-cron)을 참고하세요.
+</Accordion>

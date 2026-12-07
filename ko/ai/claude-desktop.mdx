@@ -1,0 +1,63 @@
+---
+title: "Claude Desktop"
+description: "TryPost를 Claude Desktop 앱에 연결해 AI로 소셜 미디어를 관리하세요."
+icon: "/images/ai/claude.svg"
+---
+
+[Claude Desktop](https://claude.ai/download)은 Claude와 대화할 수 있는 Anthropic의 데스크톱 앱입니다. TryPost MCP 서버에 연결하면 대화로 소셜 미디어 게시 일정을 관리할 수 있습니다.
+
+## 준비 사항
+
+- Claude Desktop 설치
+- 구독이 활성 상태인 TryPost Cloud 계정 ([요금제 및 결제](/ko/knowledge-base/settings/plans-and-billing))
+
+## 설정
+
+<Steps>
+  <Step title="커넥터 설정 열기">
+    Claude Desktop에서 **Settings** → **Connectors**로 이동한 뒤 **Add custom connector**를 클릭합니다.
+  </Step>
+  <Step title="TryPost 서버 URL 추가">
+    다음 서버 URL을 붙여 넣습니다.
+
+    ```
+    https://app.trypost.it/mcp/trypost
+    ```
+
+    **Advanced settings**의 Client ID와 Client Secret은 비워 둡니다. TryPost는 동적 클라이언트 등록을 지원하므로 Claude Desktop이 자동으로 등록합니다.
+  </Step>
+  <Step title="브라우저에서 로그인">
+    Claude Desktop이 브라우저에서 TryPost 로그인 화면을 엽니다. **워크스페이스:** 항목에서 연결할 워크스페이스를 고르고 **승인**을 클릭합니다. Claude Desktop으로 돌아오면 커넥터가 **Connected**로 바뀝니다. 다른 워크스페이스를 쓰려면 다시 연결해서 선택합니다.
+  </Step>
+  <Step title="연결 확인">
+    새 대화를 시작하고 Claude가 TryPost 계정을 사용하도록 다음과 같이 요청합니다.
+
+    ```
+    List all my scheduled posts
+    ```
+
+    Claude가 TryPost 도구를 호출해 게시물을 가져옵니다.
+  </Step>
+</Steps>
+
+<Note>
+  Claude Desktop의 커넥터는 Anthropic의 클라우드에서 실행되므로 외부 인터넷에서 MCP 서버에 접속할 수 있어야 합니다. 호스팅 엔드포인트 `https://app.trypost.it/mcp/trypost`는 바로 접속할 수 있습니다. 직접 호스팅하는 인스턴스는 인터넷에 공개하거나 터널을 사용하세요.
+</Note>
+
+## 프롬프트 예시
+
+```
+Show me all my connected social media accounts
+```
+
+```
+Create a new signature called "Content Marketing"
+```
+
+```
+What posts do I have scheduled for this week?
+```
+
+```
+Create a label called "Urgent" with a red color
+```
